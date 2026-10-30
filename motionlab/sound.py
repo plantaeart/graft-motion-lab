@@ -13,18 +13,15 @@ from pathlib import Path
 
 from .audio import AudioTrack
 
-ROOT = Path(__file__).resolve().parent.parent
-SOUNDS_DIR = ROOT / "sounds"
-
 TARGET_LUFS = -14.0  # common loudness target for social platforms
 TARGET_TP = -1.5
 TARGET_LRA = 11.0
 DURATION_TOLERANCE = 0.1  # seconds
 
 
-def find_sound_file(scene_file: str | Path, sounds_dir: Path = SOUNDS_DIR) -> Path | None:
-    """sounds/<scene file stem>.py, if it exists."""
-    candidate = sounds_dir / f"{Path(scene_file).stem}.py"
+def find_sound_file(scene_file: str | Path) -> Path | None:
+    """sound.py next to the scene file (animations/<name>/sound.py), if it exists."""
+    candidate = Path(scene_file).with_name("sound.py")
     return candidate if candidate.exists() else None
 
 

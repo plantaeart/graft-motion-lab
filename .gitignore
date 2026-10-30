@@ -8,3 +8,9 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .DS_Store
+
+# Animations are local work: only the reference example is tracked.
+animations/*
+!animations/hello_vibrant/
+briefs/*
+!briefs/.gitkeep

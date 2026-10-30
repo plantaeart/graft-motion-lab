@@ -9,15 +9,15 @@ Run everything inside the nix/direnv shell (`just doctor` verifies it). Outputs 
 
 ## Workflow: draft, still, final
 
-1. `just draft scenes/x.py Scene vertical` - half resolution, max 30fps, fast iteration.
-2. `just still scenes/x.py Scene vertical` - last frame as png for layout checks.
-3. `just render scenes/x.py Scene vertical 60` - final quality.
-4. `just both scenes/x.py Scene 60` - horizontal and vertical together.
-5. `just matrix scenes/x.py Scene` - both orientations at 30, 60 and 120fps (slow).
+1. `just draft animations/x/scene.py Scene vertical` - half resolution, max 30fps, fast iteration.
+2. `just still animations/x/scene.py Scene vertical` - last frame as png for layout checks.
+3. `just render animations/x/scene.py Scene vertical 60` - final quality.
+4. `just both animations/x/scene.py Scene 60` - horizontal and vertical together.
+5. `just matrix animations/x/scene.py Scene` - both orientations at 30, 60 and 120fps (slow).
 
 Leave `Scene` empty to render every scene in the file. `just dry ...` prints the exact commands without running them.
 
-With sound: `just final scenes/x.py Scene vertical 60` renders the video, synthesizes `sounds/x.py` and writes `out/<name>_sound.mp4` (the silent video is kept). See `motion-sound`.
+With sound: `just final animations/x/scene.py Scene vertical 60` renders the video, synthesizes `animations/x/sound.py` and writes `out/<name>_sound.mp4` (the silent video is kept). See `motion-sound`.
 
 ## Choosing fps
 

@@ -20,6 +20,6 @@ step() {
 step lint $run ruff check .
 step unit $run python -m pytest -q -x --tb=short
 if [ "${1:-}" = "--e2e" ]; then
-  step e2e $run python -m motionlab render scenes/hello_vibrant.py HelloVibrant --format vertical --draft --still
+  step e2e $run python -m motionlab render animations/hello_vibrant/scene.py HelloVibrant --format vertical --draft --still
 fi
 exit $fail

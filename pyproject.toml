@@ -22,9 +22,9 @@ select = ["E", "F", "I", "UP", "B"]
 
 [tool.ruff.lint.per-file-ignores]
 # Scenes use `from manim import *` by convention.
-"scenes/*.py" = ["F403", "F405"]
+"animations/*/scene.py" = ["F403", "F405"]
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["tests", "animations"]
 pythonpath = ["."]
 markers = ["ffmpeg: needs ffmpeg/ffprobe on PATH"]

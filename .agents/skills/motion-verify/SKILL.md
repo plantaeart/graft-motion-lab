@@ -5,7 +5,7 @@ description: Use before declaring any change done. Runs the deterministic gate (
 
 # Verify
 
-`just verify` = lint + unit tests. `just verify --e2e` also renders a real draft still of `scenes/hello_vibrant.py` (needs manim, so the nix shell).
+`just verify` = lint + unit tests. `just verify --e2e` also renders a real draft still of `animations/hello_vibrant/scene.py` (needs manim: run it through `dev.sh` or in the nix shell).
 
 This project has no type checker and no build step: Python is linted with ruff and tested with pytest (which includes ffmpeg script tests and `tests/test_render_integration.py`).
 

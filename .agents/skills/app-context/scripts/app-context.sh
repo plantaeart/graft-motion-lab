@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Print the project map an agent needs before working: skills, scenes, sounds, briefs, recipes, env.
+# Print the project map an agent needs before working: skills, animations, briefs, recipes, env.
 # Pure shell (works outside the nix shell). Usage: app-context.sh
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../../../.."
@@ -16,11 +16,11 @@ for f in .agents/skills/*/SKILL.md; do
   printf '%-24s %s\n' "$(basename "$(dirname "$f")")" "$(sed -n 's/^description: //p' "$f" | head -1 | cut -c1-90)"
 done
 
-echo; echo "## scenes"
-for f in scenes/*.py; do
-  echo "$f: $(grep -oP '^class \K\w+(?=\()' "$f" | paste -sd' ')"
+echo; echo "## animations (scene classes; * = has sound.py)"
+for f in animations/*/scene.py; do
+  d=$(dirname "$f"); [ -f "$d/sound.py" ] && s='*' || s=''
+  echo "$d$s: $(grep -oP '^class \K\w+(?=\()' "$f" | paste -sd' ')"
 done
-echo; echo "## sounds";  ls sounds/*.py
 echo; echo "## briefs";  ls briefs | grep -v '^\.gitkeep$' || echo "(none)"
 echo; echo "## palettes"; grep -oP '^    "\K\w+(?=": Palette)' motionlab/theme.py | paste -sd' ' || true
 echo; echo "## recipes"; just --list --unsorted 2>/dev/null || grep -oP '^[a-z][\w-]*(?=.*:$)' justfile | paste -sd' '

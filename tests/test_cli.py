@@ -32,7 +32,7 @@ def test_list_scenes_detects_scene_subclasses(tmp_path):
 
 
 def test_demo_scene_is_discovered():
-    assert cli.list_scenes(ROOT / "scenes" / "hello_vibrant.py") == ["HelloVibrant"]
+    assert cli.list_scenes(ROOT / "animations" / "hello_vibrant" / "scene.py") == ["HelloVibrant"]
 
 
 # --- naming & scaffolding ------------------------------------------------------------------
@@ -59,16 +59,16 @@ def test_invalid_scene_names(bad):
 
 
 def test_template_is_valid_python_and_discoverable(tmp_path):
-    path = cli.create_scene("Neon Intro", scenes_dir=tmp_path)
-    assert path.name == "neon_intro.py"
+    path = cli.create_scene("Neon Intro", animations_dir=tmp_path)
+    assert path == tmp_path / "neon_intro" / "scene.py"
     compile(path.read_text(), str(path), "exec")
     assert cli.list_scenes(path) == ["NeonIntro"]
 
 
 def test_create_scene_refuses_to_overwrite(tmp_path):
-    cli.create_scene("dup", scenes_dir=tmp_path)
+    cli.create_scene("dup", animations_dir=tmp_path)
     with pytest.raises(FileExistsError):
-        cli.create_scene("dup", scenes_dir=tmp_path)
+        cli.create_scene("dup", animations_dir=tmp_path)
 
 
 # --- render planning -----------------------------------------------------------------------
@@ -92,13 +92,15 @@ def test_output_name():
 
 
 def test_build_command_video_and_still():
-    video = cli.build_command(Path("scenes/a.py"), "A", "A_x", Path("media/h"))
+    video = cli.build_command(Path("animations/a/scene.py"), "A", "A_x", Path("media/h"))
     assert video[:4] == [sys.executable, "-m", "manim", "render"]
     assert "--format" in video and "mp4" in video and "-s" not in video
     assert video[video.index("-o") + 1] == "A_x"
     assert video[video.index("--media_dir") + 1] == "media/h"
 
-    still = cli.build_command(Path("scenes/a.py"), "A", "A_x", Path("media/h"), still=True)
+    still = cli.build_command(
+        Path("animations/a/scene.py"), "A", "A_x", Path("media/h"), still=True
+    )
     assert "-s" in still and "--format" not in still
 
 
@@ -126,7 +128,7 @@ def test_dry_run_matrix(capsys):
     rc = cli.main(
         [
             "render",
-            str(ROOT / "scenes" / "hello_vibrant.py"),
+            str(ROOT / "animations" / "hello_vibrant" / "scene.py"),
             "--format",
             "all",
             "--fps",
@@ -146,7 +148,7 @@ def test_dry_run_draft_and_palette(capsys):
     cli.main(
         [
             "render",
-            str(ROOT / "scenes" / "hello_vibrant.py"),
+            str(ROOT / "animations" / "hello_vibrant" / "scene.py"),
             "--format",
             "vertical",
             "--fps",
@@ -171,7 +173,9 @@ def test_render_missing_file(capsys):
 
 @pytest.mark.parametrize("extra", [["--format", "cinema"], ["--fps", "abc"], ["--palette", "nope"]])
 def test_render_rejects_bad_options(extra, capsys):
-    rc = cli.main(["render", str(ROOT / "scenes" / "hello_vibrant.py"), *extra, "--dry-run"])
+    rc = cli.main(
+        ["render", str(ROOT / "animations" / "hello_vibrant" / "scene.py"), *extra, "--dry-run"]
+    )
     assert rc == 2
     assert "error" in capsys.readouterr().err
 
@@ -195,9 +199,9 @@ def test_formats_command(capsys):
 
 def test_new_command_creates_file(tmp_path, monkeypatch, capsys):
     real = cli.create_scene
-    monkeypatch.setattr(cli, "create_scene", lambda name: real(name, scenes_dir=tmp_path))
+    monkeypatch.setattr(cli, "create_scene", lambda name: real(name, animations_dir=tmp_path))
     assert cli.main(["new", "fresh scene"]) == 0
-    assert (tmp_path / "fresh_scene.py").exists()
+    assert (tmp_path / "fresh_scene" / "scene.py").exists()
     # second call hits the overwrite guard and reports an error instead of raising
     assert cli.main(["new", "fresh scene"]) == 2
     assert "already exists" in capsys.readouterr().err

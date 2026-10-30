@@ -51,9 +51,10 @@ def sound_file(tmp_path):
 
 
 def test_find_sound_file(tmp_path):
-    (tmp_path / "a.py").write_text("")
-    assert sound.find_sound_file("scenes/a.py", tmp_path) == tmp_path / "a.py"
-    assert sound.find_sound_file("scenes/b.py", tmp_path) is None
+    (tmp_path / "scene.py").write_text("")
+    assert sound.find_sound_file(tmp_path / "scene.py") is None
+    (tmp_path / "sound.py").write_text("")
+    assert sound.find_sound_file(tmp_path / "scene.py") == tmp_path / "sound.py"
 
 
 def test_load_track(sound_file):
@@ -117,33 +118,26 @@ def test_cli_sfx_lists_every_effect(capsys):
 
 
 def test_render_sound_flag_in_dry_run(capsys, tmp_path):
-    scenes = tmp_path / "scenes"
-    sounds = tmp_path / "sounds"
-    scenes.mkdir()
-    sounds.mkdir()
-    scene_file = scenes / "tunnel_loop.py"
-    scene_file.write_text("class TunnelLoop(Scene): pass\n")
-    (sounds / "tunnel_loop.py").write_text("TRACKS = {}")
-    original = sound.SOUNDS_DIR
-    sound.SOUNDS_DIR = sounds
-    try:
-        # find_sound_file default argument is bound at import, so call the CLI path explicitly
-        found = sound.find_sound_file(scene_file, sounds)
-        assert found == sounds / "tunnel_loop.py"
-    finally:
-        sound.SOUNDS_DIR = original
-    cli.main(["render", str(ROOT / "scenes" / "tunnel_loop.py"), "--dry-run", "--sound"])
+    scene_file = tmp_path / "scene.py"
+    scene_file.write_text("class Demo(Scene): pass\n")
+    (tmp_path / "sound.py").write_text("TRACKS = {}")
+    cli.main(["render", str(scene_file), "--dry-run", "--sound"])
     out = capsys.readouterr().out
-    assert "+ sound:" in out and "TunnelLoop_horizontal_60fps_sound.mp4" in out
+    assert "+ sound:" in out and "Demo_horizontal_60fps_sound.mp4" in out
 
 
-def test_render_without_sound_flag_has_no_sound_line(capsys):
-    cli.main(["render", str(ROOT / "scenes" / "tunnel_loop.py"), "--dry-run"])
+def test_render_without_sound_flag_has_no_sound_line(capsys, tmp_path):
+    scene_file = tmp_path / "scene.py"
+    scene_file.write_text("class Demo(Scene): pass\n")
+    (tmp_path / "sound.py").write_text("TRACKS = {}")
+    cli.main(["render", str(scene_file), "--dry-run"])
     assert "+ sound:" not in capsys.readouterr().out
 
 
-def test_render_sound_flag_on_scene_without_sounds_file(capsys):
-    cli.main(["render", str(ROOT / "scenes" / "hello_vibrant.py"), "--dry-run", "--sound"])
+def test_render_sound_flag_on_scene_without_sound_file(capsys, tmp_path):
+    scene_file = tmp_path / "scene.py"
+    scene_file.write_text("class Demo(Scene): pass\n")
+    cli.main(["render", str(scene_file), "--dry-run", "--sound"])
     assert "+ sound:" not in capsys.readouterr().out  # nothing to add, no crash
 
 

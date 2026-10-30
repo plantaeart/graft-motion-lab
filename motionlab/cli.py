@@ -15,7 +15,7 @@ from . import audio, formats, sound
 from .theme import PALETTES
 
 ROOT = Path(__file__).resolve().parent.parent
-SCENES_DIR = ROOT / "scenes"
+ANIMATIONS_DIR = ROOT / "animations"
 
 DRAFT_SCALE = 0.5
 DRAFT_MAX_FPS = 30
@@ -86,12 +86,13 @@ def render_template(name: str) -> tuple[str, str]:
     return snake, SCENE_TEMPLATE.format(cls=cls, title=title)
 
 
-def create_scene(name: str, scenes_dir: Path = SCENES_DIR) -> Path:
+def create_scene(name: str, animations_dir: Path = ANIMATIONS_DIR) -> Path:
+    """Create animations/<name>/scene.py from the template."""
     stem, source = render_template(name)
-    target = scenes_dir / f"{stem}.py"
+    target = animations_dir / stem / "scene.py"
     if target.exists():
         raise FileExistsError(f"{target} already exists")
-    scenes_dir.mkdir(parents=True, exist_ok=True)
+    target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(source)
     return target
 
@@ -185,7 +186,7 @@ def render_one(
 
     if with_sound and not still:
         if sound_file is None:
-            print(f"warning: no sounds/{Path(file).stem}.py; {dest.name} stays silent")
+            print(f"warning: no sound.py next to {file}; {dest.name} stays silent")
         else:
             try:
                 track = sound.load_track(sound_file, scene)
@@ -271,7 +272,7 @@ def cmd_mux(args: argparse.Namespace) -> int:
 
 
 def cmd_list(args: argparse.Namespace) -> int:
-    files = [Path(args.file)] if args.file else sorted(SCENES_DIR.glob("*.py"))
+    files = [Path(args.file)] if args.file else sorted(ANIMATIONS_DIR.glob("*/scene.py"))
     for f in files:
         for scene in list_scenes(f):
             print(f"{f}  {scene}")
@@ -318,7 +319,9 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--media", default="media")
     r.add_argument("--dry-run", action="store_true", help="print the commands only")
     r.add_argument(
-        "--sound", action="store_true", help="also render sounds/<file>.py and mux <name>_sound.mp4"
+        "--sound",
+        action="store_true",
+        help="also render the sound.py next to the scene and mux <name>_sound.mp4",
     )
     r.set_defaults(func=cmd_render)
 
@@ -326,7 +329,7 @@ def build_parser() -> argparse.ArgumentParser:
     sx.set_defaults(func=cmd_sfx)
 
     a = sub.add_parser("audio", help="render a sounds track to wav and print loudness stats")
-    a.add_argument("file", help="sounds/<name>.py")
+    a.add_argument("file", help="animations/<name>/sound.py")
     a.add_argument("scene", help="scene name (key in the file's TRACKS dict)")
     a.add_argument("--out", default="out")
     a.set_defaults(func=cmd_audio)
@@ -342,7 +345,7 @@ def build_parser() -> argparse.ArgumentParser:
     ls.add_argument("file", nargs="?")
     ls.set_defaults(func=cmd_list)
 
-    n = sub.add_parser("new", help="scaffold scenes/<name>.py")
+    n = sub.add_parser("new", help="scaffold animations/<name>/scene.py")
     n.add_argument("name")
     n.set_defaults(func=cmd_new)
 

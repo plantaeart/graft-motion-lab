@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run a command where the toolchain lives. Usage: dev.sh just check | dev.sh just draft scenes/x.py X
+# Run a command where the toolchain lives. Usage: dev.sh just check | dev.sh just draft animations/x/scene.py X
 # - already inside the distrobox, or in the nix shell: run directly
 # - otherwise: run inside the `manim` distrobox (setup: see README), in the repo root
 set -euo pipefail

@@ -24,14 +24,14 @@ formats:
 list file="":
     {{run}} python -m motionlab list {{file}}
 
-# Scaffold scenes/<name>.py from the template
+# Scaffold animations/<name>/scene.py from the template
 new name:
     {{run}} python -m motionlab new {{name}}
 
 # --- Render -------------------------------------------------------------------------------
 # `scene` empty = every scene in the file. fmt: horizontal|vertical|square|all. fps: 30,60,120.
 
-# Render to out/ (e.g. just render scenes/hello_vibrant.py HelloVibrant vertical 60)
+# Render to out/ (e.g. just render animations/hello_vibrant/scene.py HelloVibrant vertical 60)
 render file scene="" fmt="horizontal" fps="60":
     {{run}} python -m motionlab render {{file}} {{scene}} --format {{fmt}} --fps {{fps}}
 
@@ -59,7 +59,7 @@ matrix file scene="":
 dry file scene="" fmt="horizontal" fps="60":
     {{run}} python -m motionlab render {{file}} {{scene}} --format {{fmt}} --fps {{fps}} --dry-run
 
-# Render video AND sound (sounds/<file stem>.py) -> out/<name>_sound.mp4
+# Render video AND sound (sound.py next to the scene) -> out/<name>_sound.mp4
 final file scene="" fmt="horizontal" fps="60":
     {{run}} python -m motionlab render {{file}} {{scene}} --format {{fmt}} --fps {{fps}} --sound
 

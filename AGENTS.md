@@ -1,6 +1,6 @@
 # Manim Motion Lab
 
-Code-driven, vibrant motion graphics with [Manim](https://www.manim.community/). Scenes are Python files in `scenes/`; they render to vertical, horizontal or square video at 30, 60 or 120 fps.
+Code-driven, vibrant motion graphics with [Manim](https://www.manim.community/). Each animation is a folder `animations/<name>/`; it renders to vertical, horizontal or square video at 30, 60 or 120 fps.
 
 ## Environment
 
@@ -12,12 +12,11 @@ Two toolchains, same recipes. **nix**: flake + direnv (`direnv allow`; `just doc
 
 ## Layout
 
-- `motionlab/` helper library (`formats`, `theme`, `fx`, `timing`, `base`, `cli`, `audio`, `sound`, `tunnel`, `washes`). Only `base` and `fx` import manim; the rest is pure and unit-tested.
-- `scenes/` animations. References: `scenes/hello_vibrant.py`, `scenes/tunnel_loop.py` (seamless loop), `scenes/color_wash.py` (calm full-screen washes, built on `self.run_timeline`).
-- `sounds/` soundtracks synthesized by code (numpy + scipy), one file per scene file, with a `TRACKS` dict. References: `sounds/tunnel_loop.py` (energetic), `sounds/color_wash.py` (calm).
-- `tests/` pytest for all deterministic code and scripts. Add a test with any new pure logic or script.
+- `motionlab/` reusable helper library only (`formats`, `theme`, `fx`, `timing`, `base`, `cli`, `audio`, `sound`). Nothing specific to one animation belongs here. Only `base` and `fx` import manim; the rest is pure and unit-tested.
+- `animations/<name>/` one folder per animation: `scene.py` (Scene classes), optional `logic.py` (pure math/timing, no manim import), optional `sound.py` (`TRACKS` dict, code-synthesized with numpy + scipy), `test_<name>.py`. Import siblings absolutely (`from animations.<name> import logic`). Only `animations/hello_vibrant/` is tracked in git (the reference example); every other animation is gitignored, so never reference one from shared code, tests, docs or skills. `just new <name>` scaffolds one.
+- `tests/` pytest for the reusable library and scripts (animation tests live in their folder). Add a test with any new pure logic or script.
 - `out/` final renders, `media/` manim cache (both gitignored).
-- `briefs/` agreed animation briefs.
+- `briefs/` agreed animation briefs (gitignored).
 
 ## Skills (`.agents/skills`, read by Oh My Pi)
 

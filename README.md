@@ -21,11 +21,11 @@ Prefix every tool command with `dev.sh` (it runs inside the container, or direct
 ```bash
 D=.agents/skills/app-context/scripts/dev.sh
 $D just doctor
-$D just draft scenes/hello_vibrant.py HelloVibrant vertical
-$D just render scenes/hello_vibrant.py HelloVibrant vertical 60
+$D just draft animations/hello_vibrant/scene.py HelloVibrant vertical
+$D just render animations/hello_vibrant/scene.py HelloVibrant vertical 60
 ```
 
-Outputs land in `out/`. With sound: `just final scenes/tunnel_loop.py TunnelLoop vertical 60` writes `out/TunnelLoop_vertical_60fps_sound.mp4`. Need LaTeX (`MathTex`)? Change `.envrc` to `use flake .#latex`.
+Outputs land in `out/`. With sound: `just final animations/<name>/scene.py TunnelLoop vertical 60` writes `out/TunnelLoop_vertical_60fps_sound.mp4`. Need LaTeX (`MathTex`)? Change `.envrc` to `use flake .#latex`.
 
 ## What you get
 
@@ -36,7 +36,7 @@ Outputs land in `out/`. With sound: `just final scenes/tunnel_loop.py TunnelLoop
 | Frame rates | 24, 30, 60, 120 (any 1-240 works) |
 | Palettes | neon, sunset, aurora, electric, calm (`motionlab/theme.py`) |
 | Helpers | responsive layout, glow, gradient text and backgrounds (`motionlab/fx.py`) |
-| Sound | synthesized by code with numpy + scipy (`motionlab/audio.py`), `sounds/<scene>.py`, muxed with ffmpeg at -14 LUFS |
+| Sound | synthesized by code with numpy + scipy (`motionlab/audio.py`), `animations/<name>/sound.py`, muxed with ffmpeg at -14 LUFS |
 | Agent skills | `.agents/skills` (grill-me, grilling, `app-context`, `motion-verify` + 6 `motion-*`); `just context` / `just verify` |
 | Tests | `just test` (pytest: formats, CLI, scaffolding, skills, ffmpeg scripts) |
 

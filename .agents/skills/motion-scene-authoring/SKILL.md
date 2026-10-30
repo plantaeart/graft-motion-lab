@@ -1,13 +1,13 @@
 ---
 name: motion-scene-authoring
-description: Use when creating or editing a Manim scene in scenes/. Covers the project conventions that keep animations easy to update, responsive to vertical and horizontal output, and independent of fps.
+description: Use when creating or editing a Manim animation in animations/<name>/. Covers the project conventions that keep animations easy to update, responsive to vertical and horizontal output, and independent of fps.
 ---
 
 # Scene authoring
 
 ## Start
 
-- `just new <name>` scaffolds `scenes/<name>.py` from the template. Read `scenes/hello_vibrant.py` as the reference.
+- `just new <name>` scaffolds `animations/<name>/scene.py` from the template. Read `animations/hello_vibrant/scene.py` as the reference. Everything specific to one animation lives in its folder (`scene.py`, `logic.py`, `sound.py`, `test_<name>.py`); `motionlab/` only holds reusable helpers. Import folder modules absolutely: `from animations.<name> import logic`.
 - Every scene starts with `from manim import *` and `from motionlab.base import MotionScene` and subclasses `MotionScene`. The base import applies format, fps and palette from the environment, so it must come before any Scene is created.
 
 ## Rules
@@ -19,10 +19,10 @@ description: Use when creating or editing a Manim scene in scenes/. Covers the p
 5. **Text, not Tex.** Use `fx.gradient_text(...)` or `Text`. `MathTex`/`Tex` need LaTeX: switch the shell with `use flake .#latex` in `.envrc`.
 6. **Continuous motion** with `ValueTracker` plus `always_redraw` or `add_updater`; bind loop variables as default arguments (`def f(m, i=i)`). **Choreography** with `LaggedStart`, `Succession`, `AnimationGroup`.
 7. **Seamless loops:** make the last frame equal the first and use whole numbers of cycles in `ValueTracker` sweeps.
-8. **Scenes that are a pure function of time, and anything whose shapes appear or disappear** (full-screen washes, transitions, particle-like content): use `self.run_timeline(seconds, build)` where `build(t)` returns a `VGroup` for time `t`. It gives an exact frame count (`round(seconds * fps)`), so loops have no extra frame, and it redraws correctly when the set of shapes changes. Do NOT use `always_redraw` or a plain updater for that: manim only redraws the objects that existed when the animation began, so shapes that first appear later can stay invisible or be covered by stale ones. Put the timing and geometry in a pure module under `motionlab/` (see `motionlab/washes.py`) and test it. Always check a mid-animation frame (`just frame`/`just contact`), never only the first and last.
+8. **Scenes that are a pure function of time, and anything whose shapes appear or disappear** (full-screen washes, transitions, particle-like content): use `self.run_timeline(seconds, build)` where `build(t)` returns a `VGroup` for time `t`. It gives an exact frame count (`round(seconds * fps)`), so loops have no extra frame, and it redraws correctly when the set of shapes changes. Do NOT use `always_redraw` or a plain updater for that: manim only redraws the objects that existed when the animation began, so shapes that first appear later can stay invisible or be covered by stale ones. Put the timing and geometry in a pure `logic.py` in the animation folder (no manim import) and test it in `test_<name>.py`. Always check a mid-animation frame (`just frame`/`just contact`), never only the first and last.
 9. **Performance:** `always_redraw` on hundreds of mobjects gets slow at 120fps. Group, reuse, or move math into numpy. Always check with `just draft` first.
 10. One scene class per idea; share helpers by adding them to `motionlab/fx.py` (with a test if they are pure logic).
-11. **Sound:** if the scene will have sound, keep pacing values (loop length, beats, event times) in a pure module under `motionlab/` (no manim import) that both the scene and `sounds/<stem>.py` import, so picture and sound cannot drift. See `motion-sound`.
+11. **Sound:** if the scene will have sound, keep pacing values (loop length, beats, event times) in the animation's pure `logic.py` (no manim import) that both `scene.py` and `sound.py` import, so picture and sound cannot drift. See `motion-sound`.
 
 ## Done means
 
