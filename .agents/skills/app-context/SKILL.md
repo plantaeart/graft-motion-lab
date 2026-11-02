@@ -11,4 +11,4 @@ Then pick the matching skill: vague idea -> `motion-brief`; writing a scene -> `
 
 ## Where commands run
 
-The toolchain (manim, ruff, pytest) comes from the nix flake via direnv. Agent shells do not run the direnv hook: run tool commands as `direnv exec . <cmd>`, e.g. `direnv exec . just check`, `direnv exec . just draft animations/x/scene.py X vertical`. File tools, git and reading outputs need no prefix.
+The toolchain (manim, ruff, pytest) comes from the nix flake via direnv, or from uv in the Docker image. Run `just doctor` first: if it passes, run tool commands as usual; if it fails (agent shell without the direnv hook), prefix them with `direnv exec .`, e.g. `direnv exec . just check`. File tools, git and reading outputs need no prefix.

@@ -6,7 +6,6 @@ engine: omp
 outputs: [out/]
 home:
   - component: render-form
-    props: { scenes: [HelloVibrant] }
 cards:
   - title: New animation
     description: Describe your idea, the assistant asks the right questions

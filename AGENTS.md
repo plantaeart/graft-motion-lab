@@ -4,7 +4,7 @@ Code-driven, vibrant motion graphics with [Manim](https://www.manim.community/).
 
 ## Environment
 
-Toolchain: nix flake + direnv (`direnv allow`; `just doctor` verifies). Agent shells do not run the direnv hook, so run tool commands (`just`, `ruff`, `pytest`, `manim`) as `direnv exec . <cmd>` (e.g. `direnv exec . just check`). Never `pip install` anything: dependencies go in `pyproject.toml` (and `flake.nix`).
+Toolchain: nix flake + direnv (`direnv allow`; `just doctor` verifies); the Docker image (`Dockerfile`) provides the same tools with uv. In an agent shell, run `just doctor` first: if it passes, run tool commands as usual; if it fails, prefix them with `direnv exec .` (e.g. `direnv exec . just check`). Never `pip install` anything: dependencies go in `pyproject.toml` (and `flake.nix`).
 
 ## Commands (justfile)
 
