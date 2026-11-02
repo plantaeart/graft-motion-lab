@@ -4,7 +4,7 @@ Code-driven, vibrant motion graphics with [Manim](https://www.manim.community/).
 
 ## Environment
 
-Two toolchains, same recipes. **nix**: flake + direnv (`direnv allow`; `just doctor` verifies). **uv + distrobox** (no nix): tools live in the `manim` distrobox; run every tool command (`just`, `uv`, `ruff`, `pytest`) as `.agents/skills/app-context/scripts/dev.sh <cmd>` (a no-op inside the box or the nix shell). The harness shell is on the host, so a bare `just check` there fails with `ruff`/`manim` not found. `uv sync` builds `.venv`. Never `pip install` anything: dependencies go in `pyproject.toml` (and `flake.nix`).
+Toolchain: nix flake + direnv (`direnv allow`; `just doctor` verifies). Agent shells do not run the direnv hook, so run tool commands (`just`, `ruff`, `pytest`, `manim`) as `direnv exec . <cmd>` (e.g. `direnv exec . just check`). Never `pip install` anything: dependencies go in `pyproject.toml` (and `flake.nix`).
 
 ## Commands (justfile)
 

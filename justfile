@@ -9,7 +9,7 @@ default:
 
 # --- Setup & info -------------------------------------------------------------------------
 
-# Check the toolchain is available (nix shell, or `dev.sh just doctor` from the host)
+# Check the toolchain is available (nix shell, or `direnv exec . just doctor` from an agent shell)
 doctor:
     {{run}} python -c "import manim; print('manim', manim.__version__)"
     ffmpeg -version | sed -n 1p
@@ -137,3 +137,7 @@ skills-update:
 # Remove renders and caches
 clean:
     rm -rf media out .pytest_cache .ruff_cache
+
+# Chat UI for this repo (Agent-For-Everyone)
+ui:
+    afe

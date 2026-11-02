@@ -11,4 +11,4 @@ Then pick the matching skill: vague idea -> `motion-brief`; writing a scene -> `
 
 ## Where commands run
 
-The toolchain (manim, uv, ruff, pytest) is not on the host shell. Run tool commands through `.agents/skills/app-context/scripts/dev.sh`, e.g. `dev.sh just check`, `dev.sh just draft animations/x/scene.py X vertical`. It runs inside the `manim` distrobox, or directly if already inside it or in the nix shell. File tools, git and reading outputs stay on the host (the repo is shared).
+The toolchain (manim, ruff, pytest) comes from the nix flake via direnv. Agent shells do not run the direnv hook: run tool commands as `direnv exec . <cmd>`, e.g. `direnv exec . just check`, `direnv exec . just draft animations/x/scene.py X vertical`. File tools, git and reading outputs need no prefix.

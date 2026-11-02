@@ -8,7 +8,7 @@ echo "## environment"
 for t in uv ffmpeg just; do
   printf '%-8s %s\n' "$t" "$(command -v "$t" || echo MISSING)"
 done
-${MOTIONLAB_RUN-uv run --no-sync} python -c "import manim" 2>/dev/null && echo "manim    ok" || echo "manim    MISSING on this shell: prefix tool commands with .agents/skills/app-context/scripts/dev.sh (runs in the distrobox)"
+${MOTIONLAB_RUN-uv run --no-sync} python -c "import manim" 2>/dev/null && echo "manim    ok" || echo "manim    MISSING on this shell: prefix tool commands with \`direnv exec .\` (nix dev shell)"
 [ -d .git ] && echo "git      repo" || echo "git      not a repository"
 
 echo; echo "## agent skills (.agents/skills)"

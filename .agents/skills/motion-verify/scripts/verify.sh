@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Deterministic quality gate: lint, then unit tests, then (with --e2e) a real draft render.
 # Prints PASS/FAIL per step and the first lines of the first failure. Exit 1 on any failure.
-# Usage: verify.sh [--e2e]   (run it inside the toolchain: `dev.sh just verify`)
+# Usage: verify.sh [--e2e]   (run it inside the toolchain: `direnv exec . just verify`)
 set -uo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/../../../.."
 
