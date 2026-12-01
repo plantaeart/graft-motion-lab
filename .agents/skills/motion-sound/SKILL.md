@@ -1,6 +1,6 @@
 ---
 name: motion-sound
-description: Use when an animation needs sound effects, music-like accents or a soundtrack. Sounds are synthesized deterministically by code (numpy + scipy), synced to the scene's timing, then muxed onto the rendered video.
+description: Use when an animation needs sound effects, music-like accents or a soundtrack. Sounds are synthesized deterministically by code (pure TypeScript DSP), synced to the scene's timing, then muxed onto the rendered video.
 ---
 
 # Sound by code
@@ -9,24 +9,24 @@ Everything is deterministic: the same code always produces the same samples, so 
 
 ## Workflow
 
-1. `just sfx` lists the available effects (energetic: whoosh, riser, hit, pluck, sparkle, click; calm: pad, chime, drone) with one-line descriptions. Read `motionlab/audio.py` for their parameters.
-2. Create `animations/<name>/sound.py` (next to `scene.py`). It must define `TRACKS = {"SceneClassName": function}` where each function returns an `AudioTrack(duration=..., events=(...), loop=..., seed=...)`.
-3. `just audio animations/<name>/sound.py <Scene>` renders `out/<Scene>.wav` and prints duration, peak and RMS.
-4. Review without listening: `just spectrogram out/<Scene>.wav` (view the png) and `just loudness out/<Scene>.wav`.
-5. `just final animations/<name>/scene.py <Scene> [fmt] [fps]` renders the video and the sound and writes `out/<name>_sound.mp4` (loudness-normalised to -14 LUFS, AAC). To add sound to an existing render without re-rendering: `just mux out/<video>.mp4 out/<Scene>.wav`.
-6. `just probe out/<name>_sound.mp4` must show `audio: aac 48000Hz 2ch` and the same duration as the video.
+1. `just sfx` lists the available effects (energetic: whoosh, riser, hit, pluck, sparkle, click; calm: pad, chime, drone) with one-line descriptions. Read `motionlab/audio.ts` for their parameters.
+2. Create `animations/<name>/sound.ts` (next to `scene.ts`). It must `export const TRACKS = { SceneClassName: fn }` where each fn returns an `AudioTrack` object `{ duration, events: [{ sfx, t, gain?, pan?, params?, seed? }], loop?, seed? }` (see `animations/cube_orbit/sound.ts`).
+3. `just audio animations/<name>/sound.ts <Scene>` renders `outputs/<Scene>.wav` and prints duration, peak and RMS.
+4. Review without listening: `just spectrogram outputs/<Scene>.wav` (view the png) and `just loudness outputs/<Scene>.wav`.
+5. `just final animations/<name>/scene.ts <Scene> [fmt] [fps]` renders the video and the sound and writes `outputs/<name>_sound.mp4` (loudness-normalised to -14 LUFS, AAC). To add sound to an existing render without re-rendering: `just mux outputs/<video>.mp4 outputs/<Scene>.wav`.
+6. `just probe outputs/<name>_sound.mp4` must show `audio: aac 48000Hz 2ch` and the same duration as the video.
 
 ## Authoring rules
 
 - **Seconds, never frames.** Event times are seconds, so the sound is independent of fps (30, 60 and 120 share one soundtrack).
-- **Sync by construction.** Derive event times from the same constants as the scene. If a scene has pacing parameters other code needs (like a `DEFAULT_TIMING`), put them in the animation's `logic.py` that both `scene.py` and `sound.py` import. Never copy numbers between files.
+- **Sync by construction.** Derive event times from the same constants as the scene. If a scene has pacing parameters other code needs, put them in the animation's `logic.ts` that both `scene.ts` and `sound.ts` import. Never copy numbers between files.
 - **Duration must equal the video's.** `AudioTrack.duration` = the scene's total run time; `mux` warns when they differ by more than 0.1 s.
 - **Loops:** set `loop=True` so sounds running past the end wrap to the start. Use `drone` for the full duration with `repeat=<loops in the video>`; give repeated noise events the same `seed=` so every cycle is identical.
 - **Hook in the first 0.5 s**: put an event at `t=0` or close to it.
-- **Mix:** keep 3-6 layers at once; low drone, mid pluck or hit, high sparkle. Use `pan` between -0.5 and 0.5 to widen. Gains are linear (`audio.db_to_gain(-6)`); the mix is mastered to -3 dBFS peak automatically.
-- **Pitch:** use `audio.semitones(root_hz, steps)` with a scale (minor pentatonic `(0, 3, 5, 7, 10)`, minor 7th `(0, 3, 7, 10)`). Map visual properties (color, size) to pitch for sound that matches the picture.
-- Add a new effect with `@sfx("name")` in `motionlab/audio.py`: keyword-only `sr`, `rng` and its own params, a docstring, mono float output with peak 1. The tests check normalisation, determinism and the docstring automatically.
-- Tests: `just test` covers every effect and every `animations/*/sound.py` track. Add assertions for timing-critical events in the animation's own `test_<name>.py`.
+- **Mix:** keep 3-6 layers at once; low drone, mid pluck or hit, high sparkle. Use `pan` between -0.5 and 0.5 to widen. Gains are linear (`dbToGain(-6)`); the mix is mastered to -3 dBFS peak automatically.
+- **Pitch:** use `semitones(rootHz, steps)` with a scale (minor pentatonic `(0, 3, 5, 7, 10)`, minor 7th `(0, 3, 7, 10)`). Map visual properties (color, size) to pitch for sound that matches the picture.
+- Add a new effect as `SFX.name = ({ sr, rng, ...params }) => Float64Array` in `motionlab/audio.ts`: a doc comment, mono output with peak <= 1, noise only from `rng`. `tests/audio.test.ts` checks every registered effect for finiteness and peak.
+- Tests: `just test` covers every effect (`tests/audio.test.ts`). Add assertions for timing-critical events in the animation's own `<name>.test.ts`.
 
 ## Calm vs energetic
 

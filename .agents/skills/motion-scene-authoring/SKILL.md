@@ -1,29 +1,30 @@
 ---
 name: motion-scene-authoring
-description: Use when creating or editing a Manim animation in animations/<name>/. Covers the project conventions that keep animations easy to update, responsive to vertical and horizontal output, and independent of fps.
+description: Use when creating or editing a PixiJS / three.js animation in animations/<name>/. Covers the project conventions that keep animations deterministic, responsive to vertical and horizontal output, and independent of fps.
 ---
 
 # Scene authoring
 
 ## Start
 
-- `just new <name>` scaffolds `animations/<name>/scene.py` from the template. Read `animations/hello_vibrant/scene.py` as the reference. Everything specific to one animation lives in its folder (`scene.py`, `logic.py`, `sound.py`, `test_<name>.py`); `motionlab/` only holds reusable helpers. Import folder modules absolutely: `from animations.<name> import logic`.
-- Every scene starts with `from manim import *` and `from motionlab.base import MotionScene` and subclasses `MotionScene`. The base import applies format, fps and palette from the environment, so it must come before any Scene is created.
+- `just new <name>` scaffolds `animations/<name>/scene.ts`. Read `animations/hello_vibrant/` (2D) and `animations/cube_orbit/` (2D + three.js 3D + sound) as references. Everything specific to one animation lives in its folder (`scene.ts`, `logic.ts`, `sound.ts`, `<name>.test.ts`); `motionlab/` only holds reusable helpers. Import with relative paths (`../../motionlab/fx`).
+- A scene is `export class Name extends MotionScene` with `duration`, `build()` (create display objects once, add them to `this.world`) and `update(t)` (pose everything for time `t`). The exporter finds scenes by the regex `^export class (\w+)`, so export only scene classes from `scene.ts`.
 
 ## Rules
 
-1. **Seconds, never frames.** Express timing with `run_time`, `self.wait(s)` and `motionlab.timing.beat(bpm, n)`. fps is a render option (`just render ... 120`); a scene must look identical at 30, 60 and 120.
-2. **Responsive layout.** The short side of the frame is always 8 units (horizontal 14.22x8, vertical 8x14.22). Use `fx.orient(horizontal_value, vertical_value)`, `self.safe` / `fx.safe_frame()` and `fx.fit(mobject, max_width=...)`. Never hardcode positions that only work in one orientation. In vertical, keep key content out of the top 12% and bottom 18% (platform UI).
-3. **Parameters at the top.** Put text, counts, durations, speeds and amplitudes in UPPER_CASE constants under a `# Easy-to-tweak parameters` comment so later edits are one-line changes.
-4. **Colors from the palette.** Use `self.palette.colors`, `.text`, `.bg_top`, `.bg_bottom`. Add new palettes to `motionlab/theme.py` rather than hardcoding hex in scenes.
-5. **Text, not Tex.** Use `fx.gradient_text(...)` or `Text`. `MathTex`/`Tex` need LaTeX: switch the shell with `use flake .#latex` in `.envrc`.
-6. **Continuous motion** with `ValueTracker` plus `always_redraw` or `add_updater`; bind loop variables as default arguments (`def f(m, i=i)`). **Choreography** with `LaggedStart`, `Succession`, `AnimationGroup`.
-7. **Seamless loops:** make the last frame equal the first and use whole numbers of cycles in `ValueTracker` sweeps.
-8. **Scenes that are a pure function of time, and anything whose shapes appear or disappear** (full-screen washes, transitions, particle-like content): use `self.run_timeline(seconds, build)` where `build(t)` returns a `VGroup` for time `t`. It gives an exact frame count (`round(seconds * fps)`), so loops have no extra frame, and it redraws correctly when the set of shapes changes. Do NOT use `always_redraw` or a plain updater for that: manim only redraws the objects that existed when the animation began, so shapes that first appear later can stay invisible or be covered by stale ones. Put the timing and geometry in a pure `logic.py` in the animation folder (no manim import) and test it in `test_<name>.py`. Always check a mid-animation frame (`just frame`/`just contact`), never only the first and last.
-9. **Performance:** `always_redraw` on hundreds of mobjects gets slow at 120fps. Group, reuse, or move math into numpy. Always check with `just draft` first.
-10. One scene class per idea; share helpers by adding them to `motionlab/fx.py` (with a test if they are pure logic).
-11. **Sound:** if the scene will have sound, keep pacing values (loop length, beats, event times) in the animation's pure `logic.py` (no manim import) that both `scene.py` and `sound.py` import, so picture and sound cannot drift. See `motion-sound`.
+1. **A scene is a pure function of time.** `update(t)` must give the same picture for the same `t`: no `requestAnimationFrame`, `Date.now`, `Math.random`, no Pixi tickers or tweens. The exporter calls `update(i / fps)`; the preview calls it with a wall clock. Need randomness? Seed it (`makeRng` in `motionlab/audio.ts`).
+2. **Seconds, never frames.** fps is a render option; a scene must look identical at 30, 60 and 120. Use `timing.progress(t, start, duration)`, `timing.lagged(i, n, lag)` for staggers, `timing.beat(bpm, n)` for music, and the easings (`easeOutCubic`, `easeOutBack`, `easeInOutCubic`).
+3. **Responsive layout.** Units: origin at the centre, short side = 8 units (horizontal 14.22x8, vertical 8x14.22), x right, **y down** (so "up" is negative y). Use `fx.orient(this.spec, horizontal, vertical)`, `this.safe` and `fx.fit(obj, maxWidth)`. In vertical keep key content out of the top 12% and bottom 18%.
+4. **Parameters at the top.** Text, counts, durations, speeds in UPPER_CASE constants under a `// --- Easy-to-tweak parameters` comment.
+5. **Colors from the palette.** `this.palette.colors`, `.text`, `.bgTop`, `.bgBottom`. New palettes go in `motionlab/theme.ts`, never hex in scenes.
+6. **Create once, mutate in `update`.** Do not allocate display objects per frame. Show/hide with `visible` and `alpha`. Circles and arcs: use `fx.drawGlowCircle` / `fx.glowDot` (they draw at 100x and scale down; a Pixi circle in unit-sized local coordinates is a visible polygon).
+7. **Text:** `fx.gradientText(text, colors, fontSize)` (fontSize 100 = 1 unit em). Fonts come from the Nix shell (Inter).
+8. **Masks:** a Pixi mask object must NOT be in the display list or it draws; the mask then lives in pixel space. Prefer alpha/scale reveals.
+9. **3D:** `new ThreeLayer(spec, cameraDistance)` (`motionlab/three.ts`) renders a three.js scene to a texture sized to the frame, with 1 three unit = 1 scene unit at the origin. Add `layer.sprite` to `this.world` (draw order = add order) and call `layer.render()` at the end of `update(t)`. Pose 3D objects from `t` like everything else.
+10. **Seamless loops:** state at `t = 0` equals state at `t = duration` (whole numbers of cycles); the video renders `t` in `[0, duration)`.
+11. **Pure logic in `logic.ts`** (no Pixi/three import): timings, positions, angles. Test it in `<name>.test.ts` (vitest). Shared pacing for sound goes here too so picture and sound cannot drift (see `motion-sound`).
+12. **Performance:** hundreds of redrawn `Graphics` per frame get slow at 120 fps. Reuse objects, use `ParticleContainer`/sprites for swarms. Always check `just draft` first.
 
 ## Done means
 
-`just draft <file> <Scene>` renders, `just still` looks right in both `horizontal` and `vertical`, and `just check` passes. Then follow `motion-review`.
+`just draft <file> <Scene>` renders, `just still` looks right in `horizontal` and `vertical`, a mid-animation frame was viewed (`just frame`), and `just check` passes. Then follow `motion-review`.

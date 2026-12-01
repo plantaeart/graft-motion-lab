@@ -1,22 +1,22 @@
-# Manim Motion Lab
+# Motion Lab
 
-Code-driven, vibrant motion graphics with [Manim](https://www.manim.community/). Each animation is a folder `animations/<name>/`; it renders to vertical, horizontal or square video at 30, 60 or 120 fps.
+Code-driven, vibrant motion graphics with [PixiJS](https://pixijs.com) (2D) and [three.js](https://threejs.org) (3D layer). Each animation is a folder `animations/<name>/`; it exports to vertical, horizontal or square video at 30, 60 or 120 fps through headless Chromium + ffmpeg.
 
 ## Environment
 
-Toolchain: nix flake + direnv (`direnv allow`; `just doctor` verifies); the Docker image (`Dockerfile`) provides the same tools with uv. In an agent shell, run `just doctor` first: if it passes, run tool commands as usual; if it fails, prefix them with `direnv exec .` (e.g. `direnv exec . just check`). Never `pip install` anything: dependencies go in `pyproject.toml` (and `flake.nix`).
+Toolchain: nix flake + direnv (`direnv allow`; `just doctor` verifies); the Docker image (`Dockerfile`) provides the same tools. JS deps: `just install` (bun, `bun.lock`). In an agent shell, run `just doctor` first: if it passes, run tool commands as usual; if it fails, prefix them with `direnv exec .` (e.g. `direnv exec . just check`). Dependencies go in `package.json` (via `bun add`), never installed ad hoc.
 
 ## Commands (justfile)
 
-`just` lists all recipes. Most used: `just context`, `just new <name>`, `just draft <file> <Scene> [fmt]`, `just still ...`, `just render <file> <Scene> <fmt> <fps>`, `just both`, `just matrix`, `just final <file> <Scene> <fmt> <fps>` (video + sound), `just sfx|audio|mux|loudness|spectrogram`, `just probe|contact|frame <video>`, `just check` (ruff + pytest), `just verify [--e2e]`.
+`just` lists all recipes. Most used: `just context`, `just new <name>`, `just preview <file> <Scene> [fmt]`, `just draft <file> <Scene> [fmt]`, `just still ...`, `just render <file> <Scene> <fmt> <fps>`, `just both`, `just matrix`, `just final <file> <Scene> <fmt> <fps>` (video + sound), `just sfx|audio|mux|loudness|spectrogram`, `just probe|contact|frame <video>`, `just check` (tsc + oxlint + vitest), `just verify [--e2e]` (adds vite build, optional real draft render).
 
 ## Layout
 
-- `motionlab/` reusable helper library only (`formats`, `theme`, `fx`, `timing`, `base`, `cli`, `audio`, `sound`). Nothing specific to one animation belongs here. Only `base` and `fx` import manim; the rest is pure and unit-tested.
-- `animations/<name>/` one folder per animation: `scene.py` (Scene classes), optional `logic.py` (pure math/timing, no manim import), optional `sound.py` (`TRACKS` dict, code-synthesized with numpy + scipy), `test_<name>.py`. Import siblings absolutely (`from animations.<name> import logic`). Only `animations/hello_vibrant/` is tracked in git (the reference example); every other animation is gitignored, so never reference one from shared code, tests, docs or skills. `just new <name>` scaffolds one.
-- `tests/` pytest for the reusable library and scripts (animation tests live in their folder). Add a test with any new pure logic or script.
-- `out/` final renders, `media/` manim cache (both gitignored).
-- `briefs/` agreed animation briefs (gitignored).
+- `motionlab/` reusable helper library only (TypeScript): `formats`, `theme`, `timing`, `render` (pure planning), `audio`, `sound` (pure/Node-side), `fx`, `scene`, `three`, `player` (browser entry), `exporter`, `cli` (Bun). Nothing specific to one animation belongs here. Only `fx`, `scene`, `three` and `player` import Pixi/three (browser side); the rest is pure and unit-tested.
+- `player.html` + `vite.config.ts`: the page the preview and the exporter load.
+- `animations/<name>/`: `scene.ts` (exported `MotionScene` classes), optional `logic.ts` (pure math/timing, no Pixi), optional `sound.ts` (`TRACKS`, pure-TS synthesis), `<name>.test.ts`. Only `animations/hello_vibrant/` (2D) and `animations/cube_orbit/` (2D + 3D + sound) are tracked in git; every other animation is gitignored, so never reference one from shared code, tests, docs or skills. `just new <name>` scaffolds one.
+- `tests/` vitest for the reusable library and skills (animation tests live in their folder). Add a test with any new pure logic.
+- `outputs/` final renders (gitignored). `briefs/` agreed animation briefs (gitignored). `legacy/` old Manim/Python sources kept locally for porting (gitignored, delete when done).
 
 ## Skills (`.agents/skills`, read by Oh My Pi)
 
@@ -34,7 +34,8 @@ All agent capabilities (skills and their scripts) live in `.agents/skills`; ther
 
 ## Rules
 
-- Time in seconds, never frames. Layout via `fx.orient`/`fx.safe_frame`, never one-orientation coordinates.
-- Shapes that appear or disappear mid-animation: use `self.run_timeline(seconds, build)`, not `always_redraw` (manim leaves late-appearing shapes invisible). Always look at a mid-animation frame, not only the first and last.
+- A scene is a pure function of time: `update(t)` only, never clocks, tickers or randomness. Time in seconds, never frames. Layout via `fx.orient`/`this.safe`, never one-orientation coordinates (units: short side = 8, y down).
+- Create display objects once in `build()`, mutate them in `update(t)`. Always look at a mid-animation frame, not only the first and last.
 - Tweakable values are constants at the top of each scene.
+- No Python/Manim anywhere: there is no fallback renderer.
 - Draft before final. Run `just check` before finishing.

@@ -5,32 +5,34 @@ description: Use when rendering, previewing or exporting scenes to mp4/png in ve
 
 # Rendering
 
-Run everything inside the nix/direnv shell (`just doctor` verifies it). Outputs land in `out/` as `<Scene>_<format>_<fps>fps.mp4`.
+Run everything inside the nix/direnv shell (`just doctor` verifies it). Outputs land in `outputs/` as `<Scene>_<format>_<fps>fps.mp4`.
 
-## Workflow: draft, still, final
+How it works: a Vite dev server serves `player.html`; headless Chromium (Playwright, software WebGL) loads the scene, the exporter sets `t = i / fps`, grabs each frame as PNG and pipes it to ffmpeg (H.264, yuv420p, crf 16). No realtime recording, so there are no dropped frames at any fps.
 
-1. `just draft animations/x/scene.py Scene vertical` - half resolution, max 30fps, fast iteration.
-2. `just still animations/x/scene.py Scene vertical` - last frame as png for layout checks.
-3. `just render animations/x/scene.py Scene vertical 60` - final quality.
-4. `just both animations/x/scene.py Scene 60` - horizontal and vertical together.
-5. `just matrix animations/x/scene.py Scene` - both orientations at 30, 60 and 120fps (slow).
+## Workflow: preview, draft, still, final
 
-Leave `Scene` empty to render every scene in the file. `just dry ...` prints the exact commands without running them.
+0. `just preview animations/x/scene.ts Scene vertical` - live looping preview in your browser (Vite hot reload); prints the URL.
+1. `just draft animations/x/scene.ts Scene vertical` - half resolution, max 30fps, fast iteration.
+2. `just still animations/x/scene.ts Scene vertical` - last frame as png for layout checks.
+3. `just render animations/x/scene.ts Scene vertical 60` - final quality.
+4. `just both animations/x/scene.ts Scene 60` - horizontal and vertical together.
+5. `just matrix animations/x/scene.ts Scene` - both orientations at 30, 60 and 120fps (slow).
 
-With sound: `just final animations/x/scene.py Scene vertical 60` renders the video, synthesizes `animations/x/sound.py` and writes `out/<name>_sound.mp4` (the silent video is kept). See `motion-sound`.
+Leave `Scene` empty to render every scene in the file. `just dry ...` prints the plan and ffmpeg command without running.
+
+With sound: `just final animations/x/scene.ts Scene vertical 60` renders the video, synthesizes `animations/x/sound.ts` and writes `outputs/<name>_sound.mp4` (the silent video is kept). See `motion-sound`.
 
 ## Choosing fps
 
-- 30: social default, cheapest.
-- 60: smooth UI motion and loops.
-- 120: slow-motion or high-refresh showcase. It produces 4x the frames of 30fps, so confirm with `draft` first and use `motionlab.timing.estimate_frames(duration, fps)` to size the job.
+- 30: social default, cheapest. 60: smooth UI motion and loops. 120: slow-motion or high-refresh showcase, 4x the frames of 30fps; confirm with `draft` first and size the job with `timing.frameCount(duration, fps)`.
 
 Formats: `horizontal` 1920x1080, `vertical` 1080x1920, `square` 1080x1080 (`just formats`). Palettes: `just palette <file> <Scene> aurora`.
 
 ## Troubleshooting
 
-- `ModuleNotFoundError: manim`: not in the nix shell. Run `direnv allow` or `nix develop`.
-- LaTeX error from `Tex`/`MathTex`: use `Text`, or switch to `use flake .#latex`.
+- `Executable doesn't exist` / chromium missing: not in the nix shell (`direnv allow`), or set `MOTIONLAB_CHROMIUM=/path/to/chromium`. `just doctor` prints the browser version.
+- `scene failed to load: ...`: the stack from the page; usually a typo in the scene file or a missing export (`has no export 'X'`).
+- Slow render: software WebGL renders at CPU speed; 3D scenes cost more. Use `--draft`, or fewer fps while iterating.
 - Odd fonts: the flake pins Inter via `FONTCONFIG_FILE`; do not install fonts globally.
-- Stale visuals after changing code: `just clean`.
-- Check the result with `just probe out/<file>.mp4` (see `motion-review`).
+- Blank/black output: check the page with `just preview` (console errors show in the browser devtools).
+- Check the result with `just probe outputs/<file>.mp4` (see `motion-review`).

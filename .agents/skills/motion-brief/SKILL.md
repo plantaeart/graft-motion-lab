@@ -25,10 +25,10 @@ Round 1, delivery (decides everything downstream):
 
 Round 2, content (depends on round 1):
 - Exact text, numbers, logos or shapes that must appear.
-- Is there audio? BPM and key hit moments to sync to (use `motionlab.timing.beat`).
+- Is there audio? BPM and key hit moments to sync to (use `timing.beat`).
 
 Round 3, look and motion (depends on content):
-- Palette: neon, sunset, aurora, electric (vibrant), calm (soft pastels), or a custom one added to `motionlab/theme.py`.
+- Palette: neon, sunset, aurora, electric (vibrant), calm (soft pastels), or a custom one added to `motionlab/theme.ts`.
 - Mood and pacing: punchy and snappy, flowing and calm, glitchy, playful.
 - Reference animations or a one-line description of the hero moment.
 

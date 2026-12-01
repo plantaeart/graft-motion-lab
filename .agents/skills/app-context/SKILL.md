@@ -11,4 +11,4 @@ Then pick the matching skill: vague idea -> `motion-brief`; writing a scene -> `
 
 ## Where commands run
 
-The toolchain (manim, ruff, pytest) comes from the nix flake via direnv, or from uv in the Docker image. Run `just doctor` first: if it passes, run tool commands as usual; if it fails (agent shell without the direnv hook), prefix them with `direnv exec .`, e.g. `direnv exec . just check`. File tools, git and reading outputs need no prefix.
+The toolchain (bun, ffmpeg, Chromium, just) comes from the nix flake via direnv, or from the Docker image. Run `just doctor` first: if it passes, run tool commands as usual; if it fails (agent shell without the direnv hook), prefix them with `direnv exec .`, e.g. `direnv exec . just check`. First checkout: `just install` (bun deps). File tools, git and reading outputs need no prefix.

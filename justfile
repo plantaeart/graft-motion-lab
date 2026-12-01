@@ -1,7 +1,7 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
-# Python tools run through uv. The nix shell sets MOTIONLAB_RUN="" (tools already on PATH).
-run := env("MOTIONLAB_RUN", "uv run")
+# Toolchain: bun + ffmpeg + Playwright Chromium (nix flake + direnv, or the Docker image).
+cli := "bun run motionlab/cli.ts"
 
 # Show all recipes
 default:
@@ -11,71 +11,80 @@ default:
 
 # Check the toolchain is available (nix shell, or `direnv exec . just doctor` from an agent shell)
 doctor:
-    {{run}} python -c "import manim; print('manim', manim.__version__)"
+    bun --version
     ffmpeg -version | sed -n 1p
     just --version
-    {{run}} python -m motionlab formats
+    {{cli}} doctor
+    {{cli}} formats
+
+# Install JS dependencies (bun.lock is the source of truth)
+install:
+    bun install --frozen-lockfile
 
 # Show formats, fps choices and palettes
 formats:
-    {{run}} python -m motionlab formats
+    {{cli}} formats
 
 # List scenes (optionally of one file)
 list file="":
-    {{run}} python -m motionlab list {{file}}
+    {{cli}} list {{file}}
 
-# Scaffold animations/<name>/scene.py from the template
+# Scaffold animations/<name>/scene.ts from the template
 new name:
-    {{run}} python -m motionlab new {{name}}
+    {{cli}} new {{name}}
+
+# Live preview in the browser (Vite): prints the player URL
+preview file scene fmt="horizontal":
+    {{cli}} preview {{file}} {{scene}} --format {{fmt}}
 
 # --- Render -------------------------------------------------------------------------------
 # `scene` empty = every scene in the file. fmt: horizontal|vertical|square|all. fps: 30,60,120.
 
-# Render to out/ (e.g. just render animations/hello_vibrant/scene.py HelloVibrant vertical 60)
+# Render to outputs/ (e.g. just render animations/hello_vibrant/scene.ts HelloVibrant vertical 60)
 render file scene="" fmt="horizontal" fps="60":
-    {{run}} python -m motionlab render {{file}} {{scene}} --format {{fmt}} --fps {{fps}}
+    {{cli}} render {{file}} {{scene}} --format {{fmt}} --fps {{fps}}
 
 # Fast preview: half resolution, max 30fps
 draft file scene="" fmt="horizontal":
-    {{run}} python -m motionlab render {{file}} {{scene}} --format {{fmt}} --fps 30 --draft
+    {{cli}} render {{file}} {{scene}} --format {{fmt}} --fps 30 --draft
 
 # Last frame as png, for quick look-and-feel checks
 still file scene="" fmt="horizontal":
-    {{run}} python -m motionlab render {{file}} {{scene}} --format {{fmt}} --still
+    {{cli}} render {{file}} {{scene}} --format {{fmt}} --still
 
 # Render with a given palette (neon|sunset|aurora|electric|calm)
 palette file scene palette fmt="horizontal" fps="60":
-    {{run}} python -m motionlab render {{file}} {{scene}} --format {{fmt}} --fps {{fps}} --palette {{palette}}
+    {{cli}} render {{file}} {{scene}} --format {{fmt}} --fps {{fps}} --palette {{palette}}
 
 # Both orientations at one fps
 both file scene="" fps="60":
-    {{run}} python -m motionlab render {{file}} {{scene}} --format all --fps {{fps}}
+    {{cli}} render {{file}} {{scene}} --format all --fps {{fps}}
 
 # Full matrix: both orientations x 30/60/120 fps (slow!)
 matrix file scene="":
-    {{run}} python -m motionlab render {{file}} {{scene}} --format all --fps 30,60,120
+    {{cli}} render {{file}} {{scene}} --format all --fps 30,60,120
 
 # Print the commands a render would run, without running them
 dry file scene="" fmt="horizontal" fps="60":
-    {{run}} python -m motionlab render {{file}} {{scene}} --format {{fmt}} --fps {{fps}} --dry-run
+    {{cli}} render {{file}} {{scene}} --format {{fmt}} --fps {{fps}} --dry-run
 
-# Render video AND sound (sound.py next to the scene) -> out/<name>_sound.mp4
+# Render video AND sound (sound.ts next to the scene) -> outputs/<name>_sound.mp4
 final file scene="" fmt="horizontal" fps="60":
-    {{run}} python -m motionlab render {{file}} {{scene}} --format {{fmt}} --fps {{fps}} --sound
+    {{cli}} render {{file}} {{scene}} --format {{fmt}} --fps {{fps}} --sound
 
-# --- Sound (numpy + scipy synthesis, muxed with ffmpeg) -----------------------------------
+# --- Sound (pure TypeScript synthesis, muxed with ffmpeg) ---------------------------------
 
 # List sound effects
 sfx:
-    {{run}} python -m motionlab sfx
+    {{cli}} sfx
 
-# Render a sounds track to out/<Scene>.wav and print duration / peak / rms
+# Render a sounds track to outputs/<Scene>.wav and print duration / peak / rms
 audio sounds scene:
-    {{run}} python -m motionlab audio {{sounds}} {{scene}}
+    {{cli}} audio {{sounds}} {{scene}}
 
 # Add an audio file to an existing video (loudness-normalised to -14 LUFS)
 mux video audio:
-    {{run}} python -m motionlab mux {{video}} {{audio}}
+    {{cli}} mux {{video}} {{audio}}
 
 # Integrated loudness (LUFS), range and true peak of a wav/mp4
 loudness file:
@@ -105,30 +114,30 @@ frame video at="1.0":
 context:
     bash .agents/skills/app-context/scripts/app-context.sh
 
-# Deterministic gate: lint + tests (add --e2e for a real draft render)
+# Deterministic gate: typecheck + lint + build + tests (add --e2e for a real draft render)
 verify *args:
     bash .agents/skills/motion-verify/scripts/verify.sh {{args}}
 
 # --- Quality ------------------------------------------------------------------------------
 
-# Run the test suite
+# Run the test suite (vitest)
 test *args:
-    {{run}} python -m pytest -q {{args}}
+    bunx vitest run {{args}}
 
 # Validate every agent skill (frontmatter, scripts, references)
 skills-check:
-    {{run}} python -m pytest -q tests/test_skills.py
+    bunx vitest run tests/skills.test.ts
+
+# Typecheck
+typecheck:
+    bunx tsc --noEmit
 
 # Lint
 lint:
-    {{run}} ruff check .
+    bunx oxlint
 
-# Format
-fmt:
-    {{run}} ruff format .
-
-# Lint + tests
-check: lint test
+# Typecheck + lint + tests
+check: typecheck lint test
 
 # Update skills fetched from skills.sh (they were added once with `npx skills add`)
 skills-update:
@@ -136,8 +145,26 @@ skills-update:
 
 # Remove renders and caches
 clean:
-    rm -rf media out .pytest_cache .ruff_cache
+    rm -rf outputs dist node_modules/.vite
 
 # Chat UI for this repo (Agent-For-Everyone)
 ui:
     afe
+
+# Check the tools this repo needs (and whether the optional Nix shell is loaded)
+setup:
+    #!/bin/sh
+    if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then ok=$(printf '\033[32m'); bad=$(printf '\033[31m'); off=$(printf '\033[0m'); else ok=; bad=; off=; fi
+    for t in git just bun ffmpeg node npx afe; do
+        if command -v "$t" >/dev/null; then echo "${ok}ok${off}      $t"; else echo "${bad}MISSING${off} $t"; fi
+    done
+    if [ -n "${IN_NIX_SHELL:-}${DIRENV_DIR:-}" ]; then echo "nix shell: loaded"; else echo "nix shell: not loaded (optional: direnv allow)"; fi
+
+# Add skills from skills.sh, e.g. `just skills-add mattpocock/skills grill-me`
+[positional-arguments]
+skills-add source +names:
+    sh .agents/skills/afe-skills/scripts/skills.sh add "$@"
+
+# Restore the third-party skills recorded in skills-lock.json
+skills-install:
+    sh .agents/skills/afe-skills/scripts/skills.sh install

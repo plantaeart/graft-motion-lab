@@ -1,0 +1,28 @@
+{
+  "name": "motion-lab",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "description": "Code-driven vibrant motion graphics with PixiJS (2D) and three.js (3D), exported to video with ffmpeg",
+  "scripts": {
+    "cli": "bun run motionlab/cli.ts",
+    "preview": "vite",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint",
+    "build": "vite build",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "pixi.js": "^8.23.0",
+    "playwright-core": "^1.65.1",
+    "three": "^0.187.0",
+    "vite": "^8.4.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "@types/three": "^0.187.0",
+    "oxlint": "^1.96.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

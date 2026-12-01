@@ -1,16 +1,15 @@
 .direnv/
-.venv/
 result
-media/
-out/
-__pycache__/
-*.pyc
-.pytest_cache/
-.ruff_cache/
+node_modules/
+dist/
+outputs/
 .DS_Store
 
-# Animations are local work: only the reference example is tracked.
+# Animations are local work: only the reference examples are tracked.
 animations/*
 !animations/hello_vibrant/
+!animations/cube_orbit/
+legacy/
 briefs/*
 !briefs/.gitkeep
+.afe-builds/

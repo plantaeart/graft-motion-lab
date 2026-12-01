@@ -1,0 +1,10 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "categories": { "correctness": "error", "suspicious": "warn" },
+  "rules": {
+    "unicorn/no-array-sort": "off",
+    "unicorn/no-array-fill-with-reference-type": "off",
+    "typescript/no-explicit-any": "off"
+  },
+  "ignorePatterns": ["node_modules", "legacy", "outputs", "dist", ".agents"]
+}
