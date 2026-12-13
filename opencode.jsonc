@@ -1,0 +1,33 @@
+{
+	"$schema": "https://opencode.ai/config.json",
+	"permission": {
+		"skill": {
+			"*": "allow"
+		},
+		"question": "allow",
+		"todowrite": "allow",
+		"read": {
+			"*": "allow",
+			"*.env": "ask",
+			"*.env.*": "ask",
+			"*.env.example": "allow"
+		},
+		"bash": {
+			"*": "ask",
+			"just *": "allow",
+			"ls *": "allow",
+			"cat *": "allow",
+			"head *": "allow",
+			"tail *": "allow",
+			"grep *": "allow",
+			"rg *": "allow",
+			"wc *": "allow",
+			"pwd": "allow",
+			"which *": "allow",
+			"git status *": "allow",
+			"git diff *": "allow",
+			"git log *": "allow",
+			"git show *": "allow"
+		}
+	}
+}

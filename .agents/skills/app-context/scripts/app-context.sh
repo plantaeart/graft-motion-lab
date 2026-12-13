@@ -13,7 +13,7 @@ done
 
 echo; echo "## agent skills (.agents/skills)"
 for f in .agents/skills/*/SKILL.md; do
-  printf '%-24s %s\n' "$(basename "$(dirname "$f")")" "$(sed -n 's/^description: //p' "$f" | head -1 | cut -c1-90)"
+  printf '%-24s %s\n' "$(basename "$(dirname "$f")")" "$(sed -n 's/^description: //p' "$f" | sed -n 1p | cut -c1-90)"
 done
 
 echo; echo "## animations (scene classes; * = has sound.ts)"
@@ -25,4 +25,4 @@ echo; echo "## briefs";  ls briefs | grep -v '^\.gitkeep$' || echo "(none)"
 echo; echo "## palettes"; grep -oP '^  \K\w+(?=: p\()' motionlab/theme.ts | paste -sd' ' || true
 echo; echo "## recipes"; just --list --unsorted 2>/dev/null || grep -oP '^[a-z][\w-]*(?=.*:$)' justfile | paste -sd' '
 echo; echo "## recent changes"; find . -path ./.git -prune -o -path ./media -prune -o -path ./outputs -prune -o -path ./.direnv -prune -o \
-  -type f -mtime -3 -path ./node_modules -prune -o -path ./legacy -prune -o -print | sort | head -20
+  -type f -mtime -3 -path ./node_modules -prune -o -path ./legacy -prune -o -print | sort | sed -n '1,20p'

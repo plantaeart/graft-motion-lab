@@ -29,7 +29,7 @@ Toolchain: nix flake + direnv (`direnv allow`; `just doctor` verifies); the Dock
 - `motion-sound`: deterministic sound by code, synced to the scene, muxed onto the video (`just final`).
 - `app-context`: run first (`just context`): skills, scenes, sounds, recipes, toolchain status.
 - `motion-verify`: deterministic gate before handing over (`just verify [--e2e]`).
-- `commit`: one-line commit message plus the commit/push/PR commands (copied from system-prompt-switch; only when the user asks).
+- `afe-commit`: one-line commit message plus the commit/push/PR commands (copied from system-prompt-switch; only when the user asks).
 
 All agent capabilities (skills and their scripts) live in `.agents/skills`; there is no top-level `scripts/`.
 

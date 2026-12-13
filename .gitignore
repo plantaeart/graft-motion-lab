@@ -13,3 +13,11 @@ legacy/
 briefs/*
 !briefs/.gitkeep
 .afe-builds/
+.env
+.env.*
+!.env.example
+.afe/
+test-results/
+playwright-report/
+__pycache__/
+out/

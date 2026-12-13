@@ -3,9 +3,10 @@ title: Motion Lab
 version: 0.1.0
 logo: .agents/ui/logo.svg
 engine: omp
-outputs: [out/]
-home:
-  - component: render-form
+modules:
+  - id: render-form
+    label: Render form
+    home: render-form
 cards:
   - title: New animation
     description: Describe your idea, the assistant asks the right questions
@@ -18,3 +19,5 @@ cards:
     prompt: Render my latest animation as a vertical 60fps video.
   - title: Add sound
     prompt: Add a soundtrack to my latest animation.
+# AFE version that last updated this file (`afe init`): do not edit.
+afeVersion: 0.11.0

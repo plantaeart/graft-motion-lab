@@ -1,0 +1,19 @@
+{
+	"permissions": {
+		"allow": [
+			"Bash(just *)",
+			"Bash(ls *)",
+			"Bash(cat *)",
+			"Bash(head *)",
+			"Bash(tail *)",
+			"Bash(grep *)",
+			"Bash(rg *)",
+			"Bash(wc *)",
+			"Bash(git status*)",
+			"Bash(git diff*)",
+			"Bash(git log*)",
+			"Bash(git show*)"
+		],
+		"ask": ["Read(./.env)", "Read(./.env.*)"]
+	}
+}
