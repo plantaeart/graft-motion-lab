@@ -1,8 +1,8 @@
 {
   "skills": {
     "afe-ci-check": {
-      "commit": "d288a9803da54059000dc6f89d7ab6af08924a05",
-      "computedHash": "b7d18071e309d1ac30263c734bcc524ef6803670ca03f050d28d0a1b2c4b9bd8",
+      "commit": "49e438b11a5026a2e631a88a3c806d967a8a111e",
+      "computedHash": "3adc9a1f9167b5a214b131dadcea9441f1df7158b3eda20f819bbb9b30f25db2",
       "installMode": "copy",
       "skillPath": "skills/core/afe-ci-check/SKILL.md",
       "source": "plantaeart/afe-sanctuary-skills",
