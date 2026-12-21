@@ -21,6 +21,8 @@ for f in animations/*/scene.ts; do
   d=$(dirname "$f"); [ -f "$d/sound.ts" ] && s='*' || s=''
   echo "$d$s: $(grep -oP '^export class \K\w+' "$f" | paste -sd' ')"
 done
+echo; echo "## brands"
+for f in brands/*/brand.json; do [ -f "$f" ] || continue; echo "$(basename "$(dirname "$f")")"; done
 echo; echo "## briefs";  ls briefs | grep -v '^\.gitkeep$' || echo "(none)"
 echo; echo "## palettes"; grep -oP '^  \K\w+(?=: p\()' motionlab/theme.ts | paste -sd' ' || true
 echo; echo "## recipes"; just --list --unsorted 2>/dev/null || grep -oP '^[a-z][\w-]*(?=.*:$)' justfile | paste -sd' '

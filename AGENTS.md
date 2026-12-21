@@ -12,9 +12,9 @@ Toolchain: nix flake + direnv (`direnv allow`; `just doctor` verifies); the Dock
 
 ## Layout
 
-- `motionlab/` reusable helper library only (TypeScript): `formats`, `theme`, `timing`, `render` (pure planning), `audio`, `sound` (pure/Node-side), `fx`, `scene`, `three`, `player` (browser entry), `exporter`, `cli` (Bun). Nothing specific to one animation belongs here. Only `fx`, `scene`, `three` and `player` import Pixi/three (browser side); the rest is pure and unit-tested.
+- `motionlab/` reusable helper library only (TypeScript): `formats`, `theme`, `timing`, `render` (pure planning), `brand` (pure brand.json parsing), `audio`, `sound` (pure/Node-side), `fx`, `brand-assets`, `scene`, `three`, `player` (browser entry), `exporter`, `cli` (Bun). Nothing specific to one animation belongs here. Only `fx`, `brand-assets`, `scene`, `three` and `player` import Pixi/three (browser side); the rest is pure and unit-tested.
 - `player.html` + `vite.config.ts`: the page the preview and the exporter load.
-- `animations/<name>/`: `scene.ts` (exported `MotionScene` classes), optional `logic.ts` (pure math/timing, no Pixi), optional `sound.ts` (`TRACKS`, pure-TS synthesis), `<name>.test.ts`. Only `animations/hello_vibrant/` (2D) and `animations/cube_orbit/` (2D + 3D + sound) are tracked in git; every other animation is gitignored, so never reference one from shared code, tests, docs or skills. `just new <name>` scaffolds one.
+- `animations/<name>/`: `scene.ts` (exported `MotionScene` classes), optional `logic.ts` (pure math/timing, no Pixi), optional `sound.ts` (`TRACKS`, pure-TS synthesis), `<name>.test.ts`. Only `animations/hello_vibrant/` (2D), `animations/cube_orbit/` (2D + 3D + sound) and `animations/brand_showcase/` (brand scene) are tracked in git; every other animation is gitignored, so never reference one from shared code, tests, docs or skills. `just new <name>` scaffolds one.
 - `tests/` vitest for the reusable library and skills (animation tests live in their folder). Add a test with any new pure logic.
 - `outputs/` final renders (gitignored). `briefs/` agreed animation briefs (gitignored). `legacy/` old Manim/Python sources kept locally for porting (gitignored, delete when done).
 
@@ -32,6 +32,20 @@ Toolchain: nix flake + direnv (`direnv allow`; `just doctor` verifies); the Dock
 - `afe-commit`: one-line commit message plus the commit/push/PR commands (copied from system-prompt-switch; only when the user asks).
 
 All agent capabilities (skills and their scripts) live in `.agents/skills`; there is no top-level `scripts/`.
+
+## Workflow
+
+Every feature, bug fix or refactor request starts with **analysis + grilling + plan**: gather context (`just context`), grill the open decisions with the `grilling` skill (rounds, a recommended answer per question), then present an analysis and a step-by-step plan and **STOP** until the user validates it. Only then implement (tests first), verify, and report. Trivial one-line changes the user asks for explicitly are exempt.
+
+## Brand media
+
+Brand content (logo reveals, social loops, GIFs, covers) is rendered from `brands/<slug>/`: `brand.json` (declared colour roles, copy, asset paths) plus `assets/` (logos svg/png, fonts, audio). Brands are local work: gitignored, except the tracked `brands/example/`.
+
+- `just brand <slug> <file> [Scene]` renders the whole kit (mp4 per format, GIF, WebP, stills, sound) to `outputs/<slug>/`; `just brand-check <slug>` validates a brand.
+- Single renders: add `--brand <slug>` to any render, plus `--gif`, `--webp`, `--still --at <s>`, `--max-width`, `--max-bytes`.
+- With `--brand`, `this.palette` holds the brand colours and `this.brand` the name, copy, logos and fonts. Scenes still live in `animations/<name>/`.
+- A brand without a logo: use the `afe-logo-creator` skill, export the chosen SVGs into `brands/<slug>/assets/`.
+- Agent workflow and the catalogue of asset kinds: `brand-media` skill.
 
 ## Rules
 

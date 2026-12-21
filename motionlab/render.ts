@@ -1,8 +1,8 @@
 /** Pure render planning (no Pixi, no browser): flag parsing, specs, ffmpeg args, scene listing. */
 import { makeSpec, type RenderSpec } from "./formats";
 
-const BOOLEAN_FLAGS = new Set(["draft", "still", "sound", "dry-run"]);
-const VALUE_FLAGS = new Set(["format", "fps", "scale", "palette"]);
+const BOOLEAN_FLAGS = new Set(["draft", "still", "sound", "dry-run", "gif", "webp"]);
+const VALUE_FLAGS = new Set(["format", "fps", "scale", "palette", "brand", "max-width", "max-bytes", "at"]);
 
 export interface Args { positionals: string[]; flags: Record<string, string | true> }
 
@@ -36,6 +36,34 @@ export const buildFfmpegArgs = (fps: number, out: string): string[] => [
   "-c:v", "libx264", "-preset", "medium", "-crf", "16", "-pix_fmt", "yuv420p",
   "-movflags", "+faststart", out,
 ];
+
+/** Animated GIF / WebP profiles: small enough for social feeds and website heroes. */
+export const GIF_PROFILE = { fps: 20, maxWidth: 720, maxBytes: 8_000_000 } as const;
+export const WEBP_PROFILE = { fps: 30, maxWidth: 1080, maxBytes: 5_000_000 } as const;
+
+export interface Encoding { fps: number; maxWidth: number }
+
+const scaleFilter = (maxWidth: number): string => `scale='min(${maxWidth},iw)':-2:flags=lanczos`;
+
+/** ffmpeg converting a rendered video into a looping, palette-optimised GIF. */
+export const buildGifArgs = (src: string, out: string, fps: number = GIF_PROFILE.fps, maxWidth: number = GIF_PROFILE.maxWidth): string[] => [
+  "ffmpeg", "-v", "error", "-y", "-i", src,
+  "-filter_complex", `fps=${fps},${scaleFilter(maxWidth)},split[a][b];[a]palettegen=stats_mode=diff[p];[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle`,
+  "-loop", "0", out,
+];
+
+/** ffmpeg converting a rendered video into a looping animated WebP. */
+export const buildWebpArgs = (src: string, out: string, fps: number = WEBP_PROFILE.fps, maxWidth: number = WEBP_PROFILE.maxWidth): string[] => [
+  "ffmpeg", "-v", "error", "-y", "-i", src,
+  "-vf", `fps=${fps},${scaleFilter(maxWidth)}`,
+  "-c:v", "libwebp_anim", "-lossless", "0", "-quality", "80", "-loop", "0", "-an", out,
+];
+
+/** Next attempt when an encoding is over its byte budget: fewer frames first, then fewer pixels; null = give up. */
+export const shrinkEncoding = (o: Encoding): Encoding | null =>
+  o.fps > 10 ? { fps: Math.max(10, o.fps - 5), maxWidth: o.maxWidth }
+    : o.maxWidth > 240 ? { fps: o.fps, maxWidth: Math.round(o.maxWidth * 0.75) }
+      : null;
 
 /** Scene classes a file exports (`export class Name`). */
 export const listScenes = (source: string): string[] =>

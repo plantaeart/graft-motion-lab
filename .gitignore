@@ -9,6 +9,7 @@ outputs/
 animations/*
 !animations/hello_vibrant/
 !animations/cube_orbit/
+!animations/brand_showcase/
 legacy/
 briefs/*
 !briefs/.gitkeep
@@ -21,3 +22,9 @@ test-results/
 playwright-report/
 __pycache__/
 out/
+.pytest_cache/
+.ruff_cache/
+
+# Brands are local work (client logos, fonts): only the reference brand is tracked.
+brands/*
+!brands/example/

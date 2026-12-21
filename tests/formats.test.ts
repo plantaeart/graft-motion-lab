@@ -16,6 +16,18 @@ describe("makeSpec", () => {
     expect(v.frameHeight).toBeCloseTo(14.2222, 3);
     expect(v.isVertical).toBe(true);
   });
+  it("adds the social ratios", () => {
+    expect([makeSpec({ format: "feed45" }).width, makeSpec({ format: "feed45" }).height]).toEqual([1080, 1350]);
+    expect([makeSpec({ format: "link" }).width, makeSpec({ format: "link" }).height]).toEqual([1200, 630]);
+    expect([makeSpec({ format: "banner" }).width, makeSpec({ format: "banner" }).height]).toEqual([2560, 1440]);
+  });
+  it("keeps the banner inside the platform safe band (1546x423 of 2560x1440)", () => {
+    const b = makeSpec({ format: "banner" });
+    expect(b.safeWidth).toBeCloseTo(1546 / 180, 3); // 180 px per scene unit at 1440 px = 8 units
+    expect(b.safeHeight).toBeCloseTo(423 / 180, 3);
+    const h = makeSpec({ format: "horizontal" });
+    expect([h.safeWidth, h.safeHeight]).toEqual([h.frameWidth, h.frameHeight]);
+  });
   it("rounds scaled sizes to even pixels (H.264)", () => {
     const s = makeSpec({ format: "horizontal", scale: 0.333 });
     expect(s.width % 2).toBe(0);

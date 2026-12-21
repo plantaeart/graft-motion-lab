@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { makeSpec } from "../motionlab/formats";
-import { buildFfmpegArgs, effectiveSpec, listScenes, outputName, parseArgs, toSnake, toCamel } from "../motionlab/render";
+import { buildFfmpegArgs, buildGifArgs, buildWebpArgs, effectiveSpec, listScenes, outputName, parseArgs, shrinkEncoding, toSnake, toCamel } from "../motionlab/render";
 
 describe("render planning", () => {
   it("draft halves resolution and caps fps at 30", () => {
@@ -36,5 +36,38 @@ describe("render planning", () => {
     const a = parseArgs(["animations/x/scene.ts", "X", "--format", "all", "--fps", "30,60", "--draft", "--still"]);
     expect(a.positionals).toEqual(["animations/x/scene.ts", "X"]);
     expect(a.flags).toMatchObject({ format: "all", fps: "30,60", draft: true, still: true });
+  });
+  it("parses the brand and encoding flags", () => {
+    const a = parseArgs(["f.ts", "--brand", "acme", "--gif", "--webp", "--max-width", "480", "--max-bytes", "2000000", "--at", "1.5"]);
+    expect(a.flags).toMatchObject({ brand: "acme", gif: true, webp: true, "max-width": "480", "max-bytes": "2000000", at: "1.5" });
+  });
+});
+
+describe("animated encodings", () => {
+  it("builds a palette-optimised looping GIF", () => {
+    const a = buildGifArgs("in.mp4", "out.gif").join(" ");
+    expect(a).toContain("fps=20");
+    expect(a).toContain("min(720,iw)");
+    expect(a).toContain("palettegen");
+    expect(a).toContain("paletteuse");
+    expect(a).toContain("-loop 0");
+    expect(a.endsWith("out.gif")).toBe(true);
+  });
+  it("builds a looping WebP", () => {
+    const a = buildWebpArgs("in.mp4", "out.webp").join(" ");
+    expect(a).toContain("fps=30");
+    expect(a).toContain("libwebp_anim");
+    expect(a).toContain("-loop 0");
+    expect(a.endsWith("out.webp")).toBe(true);
+  });
+  it("honours fps and width overrides", () => {
+    const a = buildGifArgs("in.mp4", "out.gif", 12, 480).join(" ");
+    expect(a).toContain("fps=12");
+    expect(a).toContain("min(480,iw)");
+  });
+  it("shrinks an over-budget encoding: fewer frames first, then fewer pixels, then gives up", () => {
+    expect(shrinkEncoding({ fps: 20, maxWidth: 720 })).toEqual({ fps: 15, maxWidth: 720 });
+    expect(shrinkEncoding({ fps: 10, maxWidth: 720 })).toEqual({ fps: 10, maxWidth: 540 });
+    expect(shrinkEncoding({ fps: 10, maxWidth: 200 })).toBeNull();
   });
 });

@@ -7,7 +7,8 @@
  *
  * Units: origin at the centre, short side = 8 units (see formats.ts), x right, y DOWN.
  */
-import type { Application, Container } from "pixi.js";
+import type { Application, Container, Texture } from "pixi.js";
+import type { Brand } from "./brand";
 import type { RenderSpec } from "./formats";
 import type { Palette } from "./theme";
 import { safeFrame, type SafeFrame } from "./fx";
@@ -18,6 +19,10 @@ export interface SceneContext {
   world: Container;
   spec: RenderSpec;
   palette: Palette;
+  /** Set when rendering with --brand; `palette` is then the brand palette. */
+  brand?: Brand;
+  /** Logo textures by variant (see brand.logos); empty without a brand. */
+  logos?: Readonly<Record<string, Texture>>;
 }
 
 export abstract class MotionScene {
@@ -27,12 +32,16 @@ export abstract class MotionScene {
   readonly world: Container;
   readonly spec: RenderSpec;
   readonly palette: Palette;
+  readonly brand?: Brand;
+  readonly logos: Readonly<Record<string, Texture>>;
 
   constructor(ctx: SceneContext) {
     this.app = ctx.app;
     this.world = ctx.world;
     this.spec = ctx.spec;
     this.palette = ctx.palette;
+    this.brand = ctx.brand;
+    this.logos = ctx.logos ?? {};
   }
 
   get safe(): SafeFrame {

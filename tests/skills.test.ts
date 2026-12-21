@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 const SKILLS = join(__dirname, "..", ".agents", "skills");
 const dirs = readdirSync(SKILLS).filter((d) => statSync(join(SKILLS, d)).isDirectory());
-const CUSTOM = ["motion-brief", "motion-scene-authoring", "motion-design", "motion-render", "motion-review", "motion-sound", "motion-verify", "app-context"];
+const CUSTOM = ["motion-brief", "motion-scene-authoring", "motion-design", "motion-render", "motion-review", "motion-sound", "motion-verify", "brand-media", "app-context"];
 
 function frontmatter(path: string): Record<string, string> {
   const m = readFileSync(path, "utf8").match(/^---\n([\s\S]*?)\n---\n/);

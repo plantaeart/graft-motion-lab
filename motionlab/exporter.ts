@@ -32,7 +32,7 @@ export async function closeSession(s: Session): Promise<void> {
   await s.server.close();
 }
 
-export interface Job { file: string; scene: string; spec: RenderSpec; palette: string; out: string; still: boolean }
+export interface Job { file: string; scene: string; spec: RenderSpec; palette: string; brand?: string; out: string; still: boolean; at?: number }
 
 /** Render one job. Returns the seconds of video written (0 for a still). */
 export async function exportJob(s: Session, job: Job, log: (m: string) => void = () => {}): Promise<number> {
@@ -41,6 +41,7 @@ export async function exportJob(s: Session, job: Job, log: (m: string) => void =
     const q = new URLSearchParams({
       file: job.file, scene: job.scene, format: job.spec.format, fps: String(job.spec.fps),
       scale: String(job.spec.scale), palette: job.palette, mode: "export",
+      ...(job.brand ? { brand: job.brand } : {}),
     });
     await page.goto(`${s.url}/player.html?${q}`);
     await page.waitForFunction(() => window.motion || window.motionError, undefined, { timeout: 60_000 });
@@ -52,7 +53,8 @@ export async function exportJob(s: Session, job: Job, log: (m: string) => void =
 
     mkdirSync(dirname(job.out), { recursive: true });
     if (job.still) {
-      writeFileSync(job.out, Buffer.from(await grab(frameTime(frames - 1, job.spec.fps)), "base64"));
+      if (job.at !== undefined && job.at > duration) throw new Error(`still time ${job.at}s is past the end of ${job.scene} (${duration.toFixed(2)}s)`);
+      writeFileSync(job.out, Buffer.from(await grab(job.at ?? frameTime(frames - 1, job.spec.fps)), "base64"));
       return 0;
     }
     const ff = Bun.spawn(buildFfmpegArgs(job.spec.fps, job.out), { stdin: "pipe", stdout: "inherit", stderr: "inherit" });

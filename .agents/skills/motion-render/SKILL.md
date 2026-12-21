@@ -26,7 +26,11 @@ With sound: `just final animations/x/scene.ts Scene vertical 60` renders the vid
 
 - 30: social default, cheapest. 60: smooth UI motion and loops. 120: slow-motion or high-refresh showcase, 4x the frames of 30fps; confirm with `draft` first and size the job with `timing.frameCount(duration, fps)`.
 
-Formats: `horizontal` 1920x1080, `vertical` 1080x1920, `square` 1080x1080 (`just formats`). Palettes: `just palette <file> <Scene> aurora`.
+Formats: `horizontal` 1920x1080, `vertical` 1080x1920, `square` 1080x1080, `feed45` 1080x1350, `link` 1200x630, `banner` 2560x1440 (`just formats`). Palettes: `just palette <file> <Scene> aurora`.
+
+## Brand media
+
+Add `--brand <slug>` to any recipe to render with a brand's colours, logos and fonts; `just render ... --gif --webp` also writes a GIF and a WebP, `just still ... --at 1.2` picks the frame, and `just brand <slug> <file> [Scene]` renders the whole kit into `outputs/<slug>/`. See `brand-media`.
 
 ## Troubleshooting
 
