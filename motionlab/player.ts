@@ -5,7 +5,9 @@
  * In preview mode (default) the scene loops in real time with a wall clock; the exporter drives
  * renderAt(i / fps) itself, so both paths run the very same `scene.update(t)`.
  */
-import { Application, Container } from "pixi.js";
+import { Application, Container, type Texture } from "pixi.js";
+import { parseBrand, type Brand } from "./brand";
+import { loadBrand } from "./brand-assets";
 import { makeSpec } from "./formats";
 import { gradientBackground } from "./fx";
 import type { SceneClass } from "./scene";
@@ -25,7 +27,16 @@ async function main(): Promise<void> {
   if (!file || !sceneName) throw new Error("player needs ?file=animations/<name>/scene.ts&scene=<Class>");
 
   const spec = makeSpec({ format: q.get("format") ?? undefined, fps: q.has("fps") ? Number(q.get("fps")) : undefined, scale: q.has("scale") ? Number(q.get("scale")) : undefined });
-  const palette = getPalette(q.get("palette"));
+  const brandSlug = q.get("brand");
+  let brand: Brand | undefined;
+  let logos: Record<string, Texture> = {};
+  if (brandSlug) {
+    const res = await fetch(`/brands/${encodeURIComponent(brandSlug)}/brand.json`);
+    if (!res.ok) throw new Error(`brand '${brandSlug}' not found: brands/${brandSlug}/brand.json`);
+    brand = parseBrand(brandSlug, await res.json());
+    logos = await loadBrand(brand);
+  }
+  const palette = brand ? brand.palette : getPalette(q.get("palette"));
 
   const app = new Application();
   await app.init({
@@ -43,7 +54,7 @@ async function main(): Promise<void> {
   const mod = (await import(/* @vite-ignore */ `/${file}`)) as Record<string, SceneClass>;
   const Scene = mod[sceneName];
   if (!Scene) throw new Error(`${file} has no export '${sceneName}'; found: ${Object.keys(mod).join(", ")}`);
-  const scene = new Scene({ app, world, spec, palette });
+  const scene = new Scene({ app, world, spec, palette, brand, logos });
   await scene.build();
 
   const renderAt = (t: number): void => {

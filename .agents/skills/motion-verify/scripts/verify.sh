@@ -19,7 +19,10 @@ e2e() {
   local out=outputs/HelloVibrant_vertical_30fps_draft
   bun run cli render animations/hello_vibrant/scene.ts HelloVibrant --format vertical --draft &&
     [[ "$(bash .agents/skills/motion-review/scripts/probe.sh "$out.mp4")" == *"resolution:  540x960"* ]] &&
-    bun run cli render animations/cube_orbit/scene.ts CubeOrbit --format horizontal --draft --still
+    bun run cli render animations/cube_orbit/scene.ts CubeOrbit --format horizontal --draft --still &&
+    bun run cli render animations/brand_showcase/scene.ts BrandShowcase --format square --draft --still --brand example &&
+    bun run cli render animations/brand_showcase/scene.ts BrandShowcase --format square --fps 30 --brand example --gif --max-bytes 2000000 &&
+    [[ -s outputs/example/BrandShowcase_square_30fps.gif ]]
 }
 
 step typecheck bunx tsc --noEmit

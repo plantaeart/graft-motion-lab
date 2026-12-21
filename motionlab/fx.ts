@@ -15,15 +15,14 @@ export const orient = <T>(spec: RenderSpec, horizontal: T, vertical: T): T =>
 
 export interface SafeFrame { left: number; right: number; top: number; bottom: number; width: number; height: number }
 
-/** Usable area in scene units (y down: top < bottom). In vertical, also keeps clear of top/bottom UI. */
+/** Usable area in scene units (y down: top < bottom): the format's safe box, minus the margin. In 9:16, also keeps clear of top/bottom UI. */
 export function safeFrame(spec: RenderSpec, margin = 0.6, platformUi = true): SafeFrame {
-  const hw = spec.frameWidth / 2, hh = spec.frameHeight / 2;
-  let top = -hh + margin, bottom = hh - margin;
-  if (platformUi && spec.isVertical) {
+  let top = -spec.safeHeight / 2 + margin, bottom = spec.safeHeight / 2 - margin;
+  if (platformUi && spec.format === "vertical") {
     top += spec.frameHeight * VERTICAL_TOP_UI;
     bottom -= spec.frameHeight * VERTICAL_BOTTOM_UI;
   }
-  const left = -hw + margin, right = hw - margin;
+  const left = -spec.safeWidth / 2 + margin, right = spec.safeWidth / 2 - margin;
   return { left, right, top, bottom, width: right - left, height: bottom - top };
 }
 
@@ -39,7 +38,7 @@ export function fit<T extends Container>(obj: T, maxWidth?: number, maxHeight?: 
 const TEXT_RASTER = 3; // Pixi rasterises text at fontSize*3 px, scaled back down: crisp at 1080p and above
 
 /** Horizontal gradient text. `fontSize` follows Manim's scale: 100 = 1 scene unit tall em. */
-export function gradientText(text: string, colors: readonly string[], fontSize = 72, weight: "bold" | "normal" = "bold"): Text {
+export function gradientText(text: string, colors: readonly string[], fontSize = 72, weight: "bold" | "normal" = "bold", family = FONT): Text {
   const gradient = new FillGradient({
     type: "linear",
     start: { x: 0, y: 0 },
@@ -49,7 +48,7 @@ export function gradientText(text: string, colors: readonly string[], fontSize =
   });
   const t = new Text({
     text,
-    style: { fontFamily: FONT, fontSize: fontSize * TEXT_RASTER, fontWeight: weight, fill: gradient },
+    style: { fontFamily: family, fontSize: fontSize * TEXT_RASTER, fontWeight: weight, fill: gradient },
     resolution: 1,
   });
   t.anchor.set(0.5);

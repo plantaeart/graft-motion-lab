@@ -1,0 +1,17 @@
+{
+  "name": "Northwind",
+  "colors": {
+    "bgTop": "#0E2A47",
+    "bgBottom": "#071426",
+    "accents": ["#2EE6C5", "#FFB347", "#5B8CFF"],
+    "text": "#F4F8FF"
+  },
+  "copy": {
+    "tagline": "Design in motion",
+    "url": "northwind.example"
+  },
+  "logos": {
+    "primary": "assets/logo.svg",
+    "mono": "assets/logo-mono.svg"
+  }
+}

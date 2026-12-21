@@ -19,5 +19,11 @@ cards:
     prompt: Render my latest animation as a vertical 60fps video.
   - title: Add sound
     prompt: Add a soundtrack to my latest animation.
+  - title: Make a brand kit
+    description: Logo reveal video, GIF, WebP and stills in the brand colours
+    prompt: Make a brand kit for my brand: a logo reveal video, a GIF and stills for social media.
+  - title: Brand logo reveal
+    description: Short animated video with the brand logo and colours
+    prompt: Make a short logo reveal video for my brand.
 # AFE version that last updated this file (`afe init`): do not edit.
 afeVersion: 0.11.0

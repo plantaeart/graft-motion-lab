@@ -34,23 +34,23 @@ new name:
     {{cli}} new {{name}}
 
 # Live preview in the browser (Vite): prints the player URL
-preview file scene fmt="horizontal":
-    {{cli}} preview {{file}} {{scene}} --format {{fmt}}
+preview file scene fmt="horizontal" *args:
+    {{cli}} preview {{file}} {{scene}} --format {{fmt}} {{args}}
 
 # --- Render -------------------------------------------------------------------------------
 # `scene` empty = every scene in the file. fmt: horizontal|vertical|square|all. fps: 30,60,120.
 
 # Render to outputs/ (e.g. just render animations/hello_vibrant/scene.ts HelloVibrant vertical 60)
-render file scene="" fmt="horizontal" fps="60":
-    {{cli}} render {{file}} {{scene}} --format {{fmt}} --fps {{fps}}
+render file scene="" fmt="horizontal" fps="60" *args:
+    {{cli}} render {{file}} {{scene}} --format {{fmt}} --fps {{fps}} {{args}}
 
 # Fast preview: half resolution, max 30fps
 draft file scene="" fmt="horizontal":
     {{cli}} render {{file}} {{scene}} --format {{fmt}} --fps 30 --draft
 
 # Last frame as png, for quick look-and-feel checks
-still file scene="" fmt="horizontal":
-    {{cli}} render {{file}} {{scene}} --format {{fmt}} --still
+still file scene="" fmt="horizontal" *args:
+    {{cli}} render {{file}} {{scene}} --format {{fmt}} --still {{args}}
 
 # Render with a given palette (neon|sunset|aurora|electric|calm)
 palette file scene palette fmt="horizontal" fps="60":
@@ -71,6 +71,16 @@ dry file scene="" fmt="horizontal" fps="60":
 # Render video AND sound (sound.ts next to the scene) -> outputs/<name>_sound.mp4
 final file scene="" fmt="horizontal" fps="60":
     {{cli}} render {{file}} {{scene}} --format {{fmt}} --fps {{fps}} --sound
+
+# --- Brand media -------------------------------------------------------------------------
+
+# Validate brands/<slug>/brand.json and the files it points to
+brand-check slug:
+    {{cli}} brand-check {{slug}}
+
+# Render a whole brand kit (mp4 + sound, GIF, WebP, stills) to outputs/<slug>/
+brand slug file scene="":
+    {{cli}} brand {{slug}} {{file}} {{scene}}
 
 # --- Sound (pure TypeScript synthesis, muxed with ffmpeg) ---------------------------------
 

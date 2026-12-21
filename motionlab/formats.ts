@@ -16,7 +16,13 @@ export const BASE_SIZES: Record<string, readonly [number, number]> = {
   horizontal: [1920, 1080],
   vertical: [1080, 1920],
   square: [1080, 1080],
+  feed45: [1080, 1350], // 4:5 feed post
+  link: [1200, 630], // 1.91:1 link card / OG image
+  banner: [2560, 1440], // wide channel banner
 };
+
+/** Centred platform-safe box in pixels, for formats whose edges are covered by UI (YouTube banner). */
+const SAFE_PIXELS: Record<string, readonly [number, number]> = { banner: [1546, 423] };
 
 /** H.264 needs even pixel dimensions. */
 const even = (v: number): number => {
@@ -33,6 +39,9 @@ export interface RenderSpec {
   readonly isVertical: boolean;
   readonly frameWidth: number;
   readonly frameHeight: number;
+  /** Centred safe box in scene units: the full frame, or the platform-safe band of the format. */
+  readonly safeWidth: number;
+  readonly safeHeight: number;
   readonly label: string;
 }
 
@@ -47,6 +56,10 @@ export function makeSpec(
   if (!(fps >= 1 && fps <= MAX_FPS)) throw new Error(`fps must be between 1 and ${MAX_FPS}, got ${fps}`);
   if (!(scale > 0 && scale <= 4)) throw new Error(`scale must be in (0, 4], got ${scale}`);
   const [bw, bh] = base;
+  const frameWidth = bw <= bh ? SHORT_SIDE_UNITS : (SHORT_SIDE_UNITS * bw) / bh;
+  const frameHeight = bh <= bw ? SHORT_SIDE_UNITS : (SHORT_SIDE_UNITS * bh) / bw;
+  const unitsPerPx = SHORT_SIDE_UNITS / Math.min(bw, bh);
+  const safe = SAFE_PIXELS[format];
   return {
     format,
     fps,
@@ -54,8 +67,10 @@ export function makeSpec(
     width: even(bw * scale),
     height: even(bh * scale),
     isVertical: bh > bw,
-    frameWidth: bw <= bh ? SHORT_SIDE_UNITS : (SHORT_SIDE_UNITS * bw) / bh,
-    frameHeight: bh <= bw ? SHORT_SIDE_UNITS : (SHORT_SIDE_UNITS * bh) / bw,
+    frameWidth,
+    frameHeight,
+    safeWidth: safe ? safe[0] * unitsPerPx : frameWidth,
+    safeHeight: safe ? safe[1] * unitsPerPx : frameHeight,
     label: `${format}_${fps}fps`,
   };
 }
