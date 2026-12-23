@@ -1,6 +1,6 @@
 ---
 name: motion-brief
-description: Use when a request for a new animation is vague or open-ended (no clear format, duration, look or content). Runs a grilling session tailored to motion graphics and writes the agreed brief to briefs/<slug>.md before any scene code.
+description: Use when a request for a new animation is vague or open-ended (no clear format, duration, look or content). Runs a grilling session tailored to motion graphics and writes the agreed brief to briefs/<slug>.md of the home before any scene code.
 ---
 
 # Motion brief
@@ -10,9 +10,9 @@ Turn a fuzzy idea into a precise, renderable brief. Do not write scene code unti
 ## Process
 
 1. Invoke the `grilling` skill (the Skill tool with "grilling") and use the design tree below.
-2. Answer yourself anything discoverable: existing animations (`just list`), palettes (`just formats`), prior briefs in `briefs/`. Never ask the user for those.
+2. Answer yourself anything discoverable: existing animations (`just list`), palettes (`just formats`), prior briefs in `briefs/` of the home. Never ask the user for those.
 3. Give a recommended answer for every question so "yes" accepts it.
-4. When the frontier is empty and the user confirms, write `briefs/<slug>.md` using the template at the bottom.
+4. When the frontier is empty and the user confirms, write `briefs/<slug>.md` in the home ("The home" in `AGENTS.md`; never in the Graft) using the template at the bottom.
 5. Hand over to `motion-scene-authoring`.
 
 ## Design tree (ask in rounds, prerequisites first)

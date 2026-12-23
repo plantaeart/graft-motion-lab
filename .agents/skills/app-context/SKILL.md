@@ -5,7 +5,9 @@ description: Use FIRST in any session or before any task in this repo. Prints th
 
 # App context
 
-Run `just context` (or `bash .agents/skills/app-context/scripts/app-context.sh` outside the nix shell). Read the output before planning. `AGENTS.md` has the conventions; this has the current state.
+Run `just context` (or `bash .agents/skills/app-context/scripts/app-context.sh` outside the nix shell). Give it the home (`just home="<absolute path>" context`) to see the user's brands, animations and briefs too. Read the output before planning. `AGENTS.md` has the conventions; this has the current state.
+
+**Choose the home first** ("The home" in `AGENTS.md`): the folder outside the Graft where all the user's work goes, passed to every command.
 
 Then pick the matching skill: vague idea -> `motion-brief`; writing a scene -> `motion-scene-authoring`; sound -> `motion-sound`; rendering -> `motion-render`; checking a render -> `motion-review`; before handing over -> `motion-verify`.
 

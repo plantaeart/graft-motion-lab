@@ -1,6 +1,6 @@
 {
   "name": "motion-lab",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
   "type": "module",
   "description": "Code-driven vibrant motion graphics with PixiJS (2D) and three.js (3D), exported to video with ffmpeg",
@@ -19,9 +19,14 @@
     "vite": "^8.4.0"
   },
   "devDependencies": {
+    "@sveltejs/vite-plugin-svelte": "7.3.3",
+    "@testing-library/svelte": "^5.4.2",
+    "@testing-library/user-event": "^14.6.15",
     "@types/bun": "^1.4.5",
     "@types/three": "^0.187.0",
+    "jsdom": "^31.3.0",
     "oxlint": "^1.96.0",
+    "svelte": "5.60.2",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
   }

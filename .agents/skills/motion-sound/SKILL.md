@@ -9,12 +9,14 @@ Everything is deterministic: the same code always produces the same samples, so 
 
 ## Workflow
 
+Every command below takes the home: `just home="<absolute path>" <recipe> ...` (see "The home" in `AGENTS.md`); paths like `animations/x/scene.ts` and `outputs/...` are relative to it.
+
 1. `just sfx` lists the available effects (energetic: whoosh, riser, hit, pluck, sparkle, click; calm: pad, chime, drone) with one-line descriptions. Read `motionlab/audio.ts` for their parameters.
 2. Create `animations/<name>/sound.ts` (next to `scene.ts`). It must `export const TRACKS = { SceneClassName: fn }` where each fn returns an `AudioTrack` object `{ duration, events: [{ sfx, t, gain?, pan?, params?, seed? }], loop?, seed? }` (see `animations/cube_orbit/sound.ts`).
 3. `just audio animations/<name>/sound.ts <Scene>` renders `outputs/<Scene>.wav` and prints duration, peak and RMS.
 4. Review without listening: `just spectrogram outputs/<Scene>.wav` (view the png) and `just loudness outputs/<Scene>.wav`.
 5. `just final animations/<name>/scene.ts <Scene> [fmt] [fps]` renders the video and the sound and writes `outputs/<name>_sound.mp4` (loudness-normalised to -14 LUFS, AAC). To add sound to an existing render without re-rendering: `just mux outputs/<video>.mp4 outputs/<Scene>.wav`.
-6. `just probe outputs/<name>_sound.mp4` must show `audio: aac 48000Hz 2ch` and the same duration as the video.
+6. `just probe outputs/<name>_sound.mp4` must show `audio: aac 48000Hz 2ch` and the same duration as the video. Then end the reply with the `afe:graft-motion-lab/creations-show` block (`motion-render`).
 
 ## Authoring rules
 

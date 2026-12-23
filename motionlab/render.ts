@@ -2,7 +2,7 @@
 import { makeSpec, type RenderSpec } from "./formats";
 
 const BOOLEAN_FLAGS = new Set(["draft", "still", "sound", "dry-run", "gif", "webp"]);
-const VALUE_FLAGS = new Set(["format", "fps", "scale", "palette", "brand", "max-width", "max-bytes", "at"]);
+const VALUE_FLAGS = new Set(["format", "fps", "scale", "palette", "brand", "max-width", "max-bytes", "at", "home"]);
 
 export interface Args { positionals: string[]; flags: Record<string, string | true> }
 

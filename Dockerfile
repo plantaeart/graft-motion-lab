@@ -1,7 +1,7 @@
 # Motion Lab as a chat app (Agent-For-Everyone UI on top of this repo's skills and recipes).
 #   docker build -t motion-lab .
 #   docker run --user "$(id -u):$(id -g)" -p 127.0.0.1:3000:3000 -v "$PWD:/repo" -v motion-lab-data:/data motion-lab
-# The repo is mounted, so renders land in ./outputs on the host; --user keeps them owned by you.
+# Work made in a chat stays in that chat's folder in /data until it is moved to a folder of yours (mount it too); --user keeps files owned by you.
 # shortcut: AFE_IMAGE defaults to a locally built image (`just docker-build` in agent-for-everyone); switch to the published tag once it exists.
 ARG AFE_IMAGE=afe:dev
 FROM ${AFE_IMAGE} AS afe

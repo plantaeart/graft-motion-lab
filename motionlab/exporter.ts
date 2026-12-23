@@ -32,7 +32,8 @@ export async function closeSession(s: Session): Promise<void> {
   await s.server.close();
 }
 
-export interface Job { file: string; scene: string; spec: RenderSpec; palette: string; brand?: string; out: string; still: boolean; at?: number }
+/** `file`, `brandUrl`: URLs of the scene file and of the brand folder on the Vite server. */
+export interface Job { file: string; scene: string; spec: RenderSpec; draft: boolean; palette: string; brand?: string; brandUrl?: string; out: string; still: boolean; at?: number }
 
 /** Render one job. Returns the seconds of video written (0 for a still). */
 export async function exportJob(s: Session, job: Job, log: (m: string) => void = () => {}): Promise<number> {
@@ -41,7 +42,7 @@ export async function exportJob(s: Session, job: Job, log: (m: string) => void =
     const q = new URLSearchParams({
       file: job.file, scene: job.scene, format: job.spec.format, fps: String(job.spec.fps),
       scale: String(job.spec.scale), palette: job.palette, mode: "export",
-      ...(job.brand ? { brand: job.brand } : {}),
+      ...(job.brand && job.brandUrl ? { brand: job.brand, brandUrl: job.brandUrl } : {}),
     });
     await page.goto(`${s.url}/player.html?${q}`);
     await page.waitForFunction(() => window.motion || window.motionError, undefined, { timeout: 60_000 });

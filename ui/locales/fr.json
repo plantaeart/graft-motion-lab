@@ -1,1 +1,110 @@
-{}
+{
+  "motion": {
+    "loading": "Chargement des créations…",
+    "refresh": "Actualiser",
+    "retry": "Réessayer",
+    "count": "{count, plural, one {# fichier} other {# fichiers}}",
+    "drafts": "Afficher les brouillons ({count})",
+    "truncated": "Ce dossier contient beaucoup de fichiers : seuls les premiers sont affichés.",
+    "outdated": "Plus à jour",
+    "fps": "{fps} i/s",
+    "withSound": "avec le son",
+    "place": {
+      "label": "Dossier",
+      "add": "Ajouter un dossier",
+      "project": "Ce projet",
+      "thisChat": "Cette conversation (privé)",
+      "private": "Privé à une conversation ({date})",
+      "privateOf": "Privé à une conversation : {brands} ({date})",
+      "chats": "Créations privées de vos conversations",
+      "gone": "Le dossier {folder} n’est plus là. Remettez-le, ou ajoutez un autre dossier.",
+      "without": "Pas encore de créations dans {folders}. Demandez à l’assistant d’y enregistrer vos vidéos."
+    },
+    "brand": {
+      "label": "Marque",
+      "all": "Tout",
+      "none": "Sans marque",
+      "identity": "Identité de {brand}",
+      "logo": "Logo : {variant}",
+      "colours": "Couleurs",
+      "bgTop": "Fond, haut",
+      "bgBottom": "Fond, bas",
+      "text": "Texte",
+      "accent": "Accent",
+      "broken": "Le fichier de la marque {brand} contient une erreur : ses couleurs et ses logos ne peuvent pas être affichés. Demandez à l’assistant de le vérifier.",
+      "noFile": "Les couleurs et les logos de {brand} ne sont pas dans ce dossier."
+    },
+    "groups": {
+      "videos": "Vidéos",
+      "animated": "GIF et WebP animés",
+      "pictures": "Images",
+      "sounds": "Sons"
+    },
+    "formats": {
+      "horizontal": "Horizontal",
+      "vertical": "Vertical",
+      "square": "Carré",
+      "feed45": "Publication 4:5",
+      "link": "Carte de lien",
+      "banner": "Bannière"
+    },
+    "empty": {
+      "page": "Pas encore de créations. Demandez une vidéo à l’assistant, ou ajoutez le dossier qui contient les vôtres.",
+      "tool": "Pas encore de créations dans cette conversation. Demandez une vidéo à l’assistant, ou ajoutez le dossier qui contient les vôtres.",
+      "home": "Aucun rendu ici pour l’instant.",
+      "brand": "Aucun rendu pour {brand} pour l’instant.",
+      "onlyDrafts": "Seulement des brouillons pour l’instant. Activez « Afficher les brouillons » pour les voir."
+    },
+    "private": {
+      "thisChat": "Ces créations sont privées à cette conversation et supprimées avec elle. Déplacez-les dans un dossier pour les garder.",
+      "otherChat": "Ces créations sont privées à une conversation et supprimées avec elle. Déplacez-les dans un dossier pour les garder.",
+      "moveBrand": "Déplacer {brand} dans un dossier",
+      "moveAll": "Tout déplacer dans un dossier"
+    },
+    "actions": {
+      "label": "Actions pour {name}",
+      "menu": "Actions",
+      "again": "Refaire le rendu",
+      "change": "Modifier…",
+      "formats": "Autres formats…",
+      "delete": "Supprimer…"
+    },
+    "delete": {
+      "title": "Supprimer ce fichier ?",
+      "text": "{name} est supprimé de votre dossier. C’est définitif.",
+      "cancel": "Annuler",
+      "confirm": "Supprimer"
+    },
+    "prompt": {
+      "again": "Refais le rendu de {name}.",
+      "change": "Je veux modifier {name}. Demande-moi quoi changer.",
+      "formats": "Fais {name} dans d’autres formats. Demande-moi lesquels.",
+      "moveBrand": "Déplace la marque {brand} et ses créations vers un dossier que je garde.",
+      "moveAll": "Déplace toutes ces créations vers un dossier que je garde."
+    },
+    "note": {
+      "home": "Dossier de travail (home) : {path}",
+      "file": "Fichier : {path}",
+      "scene": "Scène : {file}, classe {scene}",
+      "options": "Rendu avec : {options}",
+      "noRecord": "Pas de trace du rendu : retrouve la scène d’après le nom du fichier.",
+      "again": "Utilise la compétence motion-render : même scène, mêmes options, même nom de fichier, toujours avec ce home.",
+      "change": "Utilise la compétence motion-scene-authoring, puis fais le rendu dans ce home avec motion-render.",
+      "formats": "Utilise la compétence motion-render (just formats), toujours avec ce home.",
+      "moveBrand": "Lance : just move <ce home> <nouveau home> {brand}",
+      "moveAll": "Lance : just move <ce home> <nouveau home>",
+      "target": "Le nouveau home est un dossier que j’ai lié à cette conversation et où tu peux écrire. S’il n’y en a pas, demande-moi d’abord d’en lier un. Si just move liste des conflits, montre-les-moi et ne change rien."
+    },
+    "show": {
+      "invalid": "Ce bloc a besoin des chemins de fichiers terminés, comme outputs/motion/outputs/intro.mp4.",
+      "missing": "{path} n’est pas là, ou son dossier n’a pas été ajouté aux Créations."
+    },
+    "error": {
+      "403": "AFE ne peut pas lire cet endroit : il est hors du dossier ajouté, ou en lecture seule.",
+      "404": "Ce fichier ou ce dossier n’est plus là.",
+      "413": "Ce fichier ou ce dossier est trop gros pour qu’AFE le lise ici.",
+      "503": "L’ordinateur qui contient ce dossier est hors ligne.",
+      "other": "Cela n’a pas marché : {message}"
+    }
+  }
+}

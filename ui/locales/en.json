@@ -1,1 +1,110 @@
-{}
+{
+  "motion": {
+    "loading": "Loading the creations…",
+    "refresh": "Refresh",
+    "retry": "Try again",
+    "count": "{count, plural, one {# file} other {# files}}",
+    "drafts": "Show drafts ({count})",
+    "truncated": "This folder holds many files: only the first ones are shown.",
+    "outdated": "Outdated",
+    "fps": "{fps} fps",
+    "withSound": "with sound",
+    "place": {
+      "label": "Folder",
+      "add": "Add folder",
+      "project": "This project",
+      "thisChat": "This chat (private)",
+      "private": "Private to a chat ({date})",
+      "privateOf": "Private to a chat: {brands} ({date})",
+      "chats": "Private creations of your chats",
+      "gone": "The folder {folder} is not there any more. Put it back, or add another folder.",
+      "without": "No creations in {folders} yet. Ask the assistant to save your videos there."
+    },
+    "brand": {
+      "label": "Brand",
+      "all": "Everything",
+      "none": "No brand",
+      "identity": "Identity of {brand}",
+      "logo": "Logo: {variant}",
+      "colours": "Colours",
+      "bgTop": "Background, top",
+      "bgBottom": "Background, bottom",
+      "text": "Text",
+      "accent": "Accent",
+      "broken": "The brand file of {brand} has a mistake, so its colours and logos cannot be shown. Ask the assistant to check it.",
+      "noFile": "The colours and logos of {brand} are not in this folder."
+    },
+    "groups": {
+      "videos": "Videos",
+      "animated": "GIFs and animated WebP",
+      "pictures": "Pictures",
+      "sounds": "Sounds"
+    },
+    "formats": {
+      "horizontal": "Horizontal",
+      "vertical": "Vertical",
+      "square": "Square",
+      "feed45": "Feed 4:5",
+      "link": "Link card",
+      "banner": "Banner"
+    },
+    "empty": {
+      "page": "No creations yet. Ask the assistant for a video, or add the folder that holds yours.",
+      "tool": "No creations in this chat yet. Ask the assistant for a video, or add the folder that holds yours.",
+      "home": "Nothing has been rendered here yet.",
+      "brand": "Nothing has been rendered for {brand} yet.",
+      "onlyDrafts": "Only drafts here so far. Turn on Show drafts to see them."
+    },
+    "private": {
+      "thisChat": "These creations are private to this chat and are deleted with it. Move them to a folder to keep them.",
+      "otherChat": "These creations are private to one chat and are deleted with it. Move them to a folder to keep them.",
+      "moveBrand": "Move {brand} to a folder",
+      "moveAll": "Move everything to a folder"
+    },
+    "actions": {
+      "label": "Actions for {name}",
+      "menu": "Actions",
+      "again": "Render again",
+      "change": "Change…",
+      "formats": "Other formats…",
+      "delete": "Delete…"
+    },
+    "delete": {
+      "title": "Delete this file?",
+      "text": "{name} is deleted from your folder. This cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Delete"
+    },
+    "prompt": {
+      "again": "Render {name} again.",
+      "change": "I want to change {name}. Ask me what to change.",
+      "formats": "Make {name} in other formats. Ask me which ones.",
+      "moveBrand": "Move the brand {brand} and its creations to a folder I keep.",
+      "moveAll": "Move all these creations to a folder I keep."
+    },
+    "note": {
+      "home": "Home: {path}",
+      "file": "File: {path}",
+      "scene": "Scene: {file}, class {scene}",
+      "options": "Rendered with: {options}",
+      "noRecord": "No render record: find the scene from the file name.",
+      "again": "Use the motion-render skill: same scene, same options, same file name, always with this home.",
+      "change": "Use the motion-scene-authoring skill, then render to this home with motion-render.",
+      "formats": "Use the motion-render skill (just formats), always with this home.",
+      "moveBrand": "Run: just move <this home> <new home> {brand}",
+      "moveAll": "Run: just move <this home> <new home>",
+      "target": "The new home is a folder I linked to this chat and that you can write to. If there is none, ask me to link one first. If just move lists conflicts, show them to me and change nothing."
+    },
+    "show": {
+      "invalid": "This block needs the paths of finished files, such as outputs/motion/outputs/intro.mp4.",
+      "missing": "{path} is not there, or its folder was not added to Creations."
+    },
+    "error": {
+      "403": "AFE may not read this place: it is outside the folder you added, or read only.",
+      "404": "This file or folder is not there any more.",
+      "413": "This file or folder is too big for AFE to read here.",
+      "503": "The computer that holds this folder is offline.",
+      "other": "This did not work: {message}"
+    }
+  }
+}
