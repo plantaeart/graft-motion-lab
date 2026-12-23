@@ -5,6 +5,8 @@ description: Use after rendering to verify an animation meets its brief, with ff
 
 # Review a render
 
+Every command below takes the home: `just home="<absolute path>" <recipe> ...` (see "The home" in `AGENTS.md`); paths like `animations/x/scene.ts` and `outputs/...` are relative to it. Sheets, frames and spectrograms are written next to the render; the Creations page shows them under Show drafts.
+
 Scripts live in `.agents/skills/motion-review/scripts/` and are exposed as just recipes.
 
 | Need | Command |

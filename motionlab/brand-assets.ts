@@ -2,16 +2,16 @@
 import { Assets, Sprite, type Texture } from "pixi.js";
 import type { Brand } from "./brand";
 
-/** URL of an asset inside the brand folder (parseBrand keeps those paths inside it). */
-const brandUrl = (brand: Brand, path: string): string =>
-  `/brands/${encodeURIComponent(brand.slug)}/${path.split("/").map(encodeURIComponent).join("/")}`;
+/** URL of an asset inside the brand folder `base` (parseBrand keeps those paths inside it). */
+const assetUrl = (base: string, path: string): string =>
+  `${base}/${path.split("/").map(encodeURIComponent).join("/")}`;
 
-/** Load every logo variant as a texture and register every brand font family. */
-export async function loadBrand(brand: Brand): Promise<Record<string, Texture>> {
+/** Load every logo variant as a texture and register every brand font family; `base`: the URL of the brand folder. */
+export async function loadBrand(brand: Brand, base: string): Promise<Record<string, Texture>> {
   const [logos] = await Promise.all([
-    Promise.all(Object.entries(brand.logos).map(async ([variant, path]) => [variant, await Assets.load<Texture>(brandUrl(brand, path))] as const)),
+    Promise.all(Object.entries(brand.logos).map(async ([variant, path]) => [variant, await Assets.load<Texture>(assetUrl(base, path))] as const)),
     ...Object.entries(brand.fonts).map(async ([family, path]) => {
-      const face = new FontFace(family, `url(${brandUrl(brand, path)})`);
+      const face = new FontFace(family, `url("${assetUrl(base, path)}")`);
       await face.load();
       document.fonts.add(face);
     }),

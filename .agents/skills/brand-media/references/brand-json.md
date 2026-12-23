@@ -1,6 +1,6 @@
 # brand.json
 
-`brands/<slug>/brand.json` is the only source of brand data. Paths are relative to the brand folder and must stay inside it.
+`brands/<slug>/brand.json` of the home is the only source of brand data. Paths are relative to the brand folder and must stay inside it.
 
 ```json
 {

@@ -1,7 +1,15 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
+set positional-arguments
+
 # Toolchain: bun + ffmpeg + Playwright Chromium (nix flake + direnv, or the Docker image).
 cli := "bun run motionlab/cli.ts"
+
+# The user's folder of brands/, animations/ and outputs/: `just home="/path/to/folder" render ...` (or MOTION_HOME, or
+# `--home <folder>` last). Every path of a recipe may be relative to it. Without it only the tracked examples work.
+home := env("MOTION_HOME", "")
+export MOTION_HOME := if home =~ '^(/|[A-Za-z]:|$)' { home } else { invocation_directory() / home }
+export MOTION_CWD := invocation_directory()
 
 # Show all recipes
 default:
@@ -25,62 +33,66 @@ install:
 formats:
     {{cli}} formats
 
-# List scenes (optionally of one file)
-list file="":
-    {{cli}} list {{file}}
+# List scenes of the home and the examples (optionally of one file)
+list *args:
+    {{cli}} list "$@"
 
-# Scaffold animations/<name>/scene.ts from the template
-new name:
-    {{cli}} new {{name}}
+# Scaffold animations/<name>/scene.ts in the home from the template
+new name *args:
+    {{cli}} new "$@"
 
 # Live preview in the browser (Vite): prints the player URL
 preview file scene fmt="horizontal" *args:
-    {{cli}} preview {{file}} {{scene}} --format {{fmt}} {{args}}
+    {{cli}} preview "$1" "$2" --format "$3" "${@:4}"
+
+# Move a brand (its folder, its renders, the animations they used), or everything, from one home to another
+move from to *brand:
+    {{cli}} move "$@"
 
 # --- Render -------------------------------------------------------------------------------
 # `scene` empty = every scene in the file. fmt: horizontal|vertical|square|all. fps: 30,60,120.
 
-# Render to outputs/ (e.g. just render animations/hello_vibrant/scene.ts HelloVibrant vertical 60)
+# Render to outputs/ of the home (e.g. just home="/my/motion" render animations/intro/scene.ts Intro vertical 60)
 render file scene="" fmt="horizontal" fps="60" *args:
-    {{cli}} render {{file}} {{scene}} --format {{fmt}} --fps {{fps}} {{args}}
+    {{cli}} render "$1" "$2" --format "$3" --fps "$4" "${@:5}"
 
 # Fast preview: half resolution, max 30fps
-draft file scene="" fmt="horizontal":
-    {{cli}} render {{file}} {{scene}} --format {{fmt}} --fps 30 --draft
+draft file scene="" fmt="horizontal" *args:
+    {{cli}} render "$1" "$2" --format "$3" --fps 30 --draft "${@:4}"
 
 # Last frame as png, for quick look-and-feel checks
 still file scene="" fmt="horizontal" *args:
-    {{cli}} render {{file}} {{scene}} --format {{fmt}} --still {{args}}
+    {{cli}} render "$1" "$2" --format "$3" --still "${@:4}"
 
 # Render with a given palette (neon|sunset|aurora|electric|calm)
-palette file scene palette fmt="horizontal" fps="60":
-    {{cli}} render {{file}} {{scene}} --format {{fmt}} --fps {{fps}} --palette {{palette}}
+palette file scene palette fmt="horizontal" fps="60" *args:
+    {{cli}} render "$1" "$2" --palette "$3" --format "$4" --fps "$5" "${@:6}"
 
 # Both orientations at one fps
-both file scene="" fps="60":
-    {{cli}} render {{file}} {{scene}} --format all --fps {{fps}}
+both file scene="" fps="60" *args:
+    {{cli}} render "$1" "$2" --format all --fps "$3" "${@:4}"
 
 # Full matrix: both orientations x 30/60/120 fps (slow!)
-matrix file scene="":
-    {{cli}} render {{file}} {{scene}} --format all --fps 30,60,120
+matrix file scene="" *args:
+    {{cli}} render "$1" "$2" --format all --fps 30,60,120 "${@:3}"
 
 # Print the commands a render would run, without running them
-dry file scene="" fmt="horizontal" fps="60":
-    {{cli}} render {{file}} {{scene}} --format {{fmt}} --fps {{fps}} --dry-run
+dry file scene="" fmt="horizontal" fps="60" *args:
+    {{cli}} render "$1" "$2" --format "$3" --fps "$4" --dry-run "${@:5}"
 
 # Render video AND sound (sound.ts next to the scene) -> outputs/<name>_sound.mp4
-final file scene="" fmt="horizontal" fps="60":
-    {{cli}} render {{file}} {{scene}} --format {{fmt}} --fps {{fps}} --sound
+final file scene="" fmt="horizontal" fps="60" *args:
+    {{cli}} render "$1" "$2" --format "$3" --fps "$4" --sound "${@:5}"
 
 # --- Brand media -------------------------------------------------------------------------
 
 # Validate brands/<slug>/brand.json and the files it points to
-brand-check slug:
-    {{cli}} brand-check {{slug}}
+brand-check slug *args:
+    {{cli}} brand-check "$@"
 
-# Render a whole brand kit (mp4 + sound, GIF, WebP, stills) to outputs/<slug>/
-brand slug file scene="":
-    {{cli}} brand {{slug}} {{file}} {{scene}}
+# Render a whole brand kit (mp4 + sound, GIF, WebP, stills) to outputs/<slug>/ of the home
+brand slug file scene="" *args:
+    {{cli}} brand "$@"
 
 # --- Sound (pure TypeScript synthesis, muxed with ffmpeg) ---------------------------------
 
@@ -88,35 +100,35 @@ brand slug file scene="":
 sfx:
     {{cli}} sfx
 
-# Render a sounds track to outputs/<Scene>.wav and print duration / peak / rms
-audio sounds scene:
-    {{cli}} audio {{sounds}} {{scene}}
+# Render a sounds track to outputs/<Scene>.wav of the home and print duration / peak / rms
+audio sounds scene *args:
+    {{cli}} audio "$@"
 
 # Add an audio file to an existing video (loudness-normalised to -14 LUFS)
-mux video audio:
-    {{cli}} mux {{video}} {{audio}}
+mux video audio *args:
+    {{cli}} mux "$@"
 
 # Integrated loudness (LUFS), range and true peak of a wav/mp4
 loudness file:
-    bash .agents/skills/motion-review/scripts/loudness.sh {{file}}
+    f=$({{cli}} path "$1"); bash .agents/skills/motion-review/scripts/loudness.sh "$f"
 
 # Spectrogram png of the audio, to review a sound visually
 spectrogram file:
-    bash .agents/skills/motion-review/scripts/spectrogram.sh {{file}}
+    f=$({{cli}} path "$1"); bash .agents/skills/motion-review/scripts/spectrogram.sh "$f"
 
 # --- Review (ffmpeg) ----------------------------------------------------------------------
 
 # Print resolution / fps / duration / frame count of a video
 probe video:
-    bash .agents/skills/motion-review/scripts/probe.sh {{video}}
+    f=$({{cli}} path "$1"); bash .agents/skills/motion-review/scripts/probe.sh "$f"
 
 # Tile frames into one png (every N seconds)
 contact video every="0.5":
-    bash .agents/skills/motion-review/scripts/contact_sheet.sh {{video}} {{every}}
+    f=$({{cli}} path "$1"); bash .agents/skills/motion-review/scripts/contact_sheet.sh "$f" "$2"
 
 # Extract one frame at a timestamp (seconds)
 frame video at="1.0":
-    bash .agents/skills/motion-review/scripts/frame.sh {{video}} {{at}}
+    f=$({{cli}} path "$1"); bash .agents/skills/motion-review/scripts/frame.sh "$f" "$2"
 
 # --- Agent -------------------------------------------------------------------------------
 
@@ -126,13 +138,17 @@ context:
 
 # Deterministic gate: typecheck + lint + build + tests (add --e2e for a real draft render)
 verify *args:
-    bash .agents/skills/motion-verify/scripts/verify.sh {{args}}
+    bash .agents/skills/motion-verify/scripts/verify.sh "$@"
 
 # --- Quality ------------------------------------------------------------------------------
 
 # Run the test suite (vitest)
 test *args:
-    bunx vitest run {{args}}
+    bunx vitest run "$@"
+
+# Component tests of the Creations module; they need an AFE checkout next to the Grafts folder (or AFE_DIR)
+test-ui *args:
+    bunx vitest run --config vitest.cmp.config.ts "$@"
 
 # Validate every agent skill (frontmatter, scripts, references)
 skills-check:
@@ -153,7 +169,7 @@ check: typecheck lint test
 skills-update:
     npx -y skills update
 
-# Remove renders and caches
+# Remove the renders of the examples and the caches of this folder
 clean:
     rm -rf outputs dist node_modules/.vite
 

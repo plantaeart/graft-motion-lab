@@ -4,6 +4,25 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-23
+
+### Added
+
+- **Creations**, a page in the sidebar and a tool in every chat: your videos, GIFs, pictures and sounds by folder and by brand, with each brand's logos, colours, texts and sound, and a switch for drafts
+- Each creation can be rendered again, changed, made in other formats or deleted, and says when its animation or its brand changed since it was made
+- Finished renders show in the assistant's reply, with the same actions
+- Your work now lives in a folder of yours (`just home="<folder>" ...`, `--home` or `MOTION_HOME`), so an update of this Graft never touches it; scenes there import the library and the packages with nothing to install
+- `just move <from> <to> [brand]` moves one brand or everything to another folder: it checks every file before removing the original and never overwrites
+
+### Changed
+
+- Creations made in a chat without a folder are private to that chat and deleted with it; the page says so and offers to move them
+- Without a folder only the examples of this Graft can be rendered
+
+### Removed
+
+- The old render form and its home screen cards
+
 ## [0.3.0] - 2026-12-21
 
 ### Added

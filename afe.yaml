@@ -1,8 +1,10 @@
 # Graft with a UI part: what users see (branding, modules, optionally other Grafts). Edit it, then run `afe check` here.
 # `afe`: the AFE version this Graft runs. `id`: lowercase-kebab, the source of this Graft's modules (`<id>/<module>`).
-afe: 0.57.0
+afe: 0.58.0
 id: graft-motion-lab
-title: graft-motion-lab
+title: Motion Lab
+description: Motion graphics and brand media written as code (PixiJS and three.js), rendered to video, GIF, WebP and pictures, with sound.
+logo: assets/logo.svg
 # AFE-level settings of this deployment (only the default Graft's apply):
 # approval: ask # ask (with "Allow for this session") | yolo (never ask)
 # assisted: false # true: new chats are guided, the assistant only answers with questions to click
@@ -15,8 +17,6 @@ include: []
 #     label: My Graft # name in the Grafts page (default: the folder or repository name)
 #     path: ../my-graft # relative to this folder (in a compose deploy: an absolute path under AFE_GRAFTS_DIR instead); or `git: <url>` (+ `ref`: a release tag such as v1.2.0, default the newest)
 #     pvc: my-graft-claim # Kubernetes workers only: the existing claim (read-only, many readers) that holds a `path:` folder
-# description: One line about this Graft, shown when it is installed and listed.
-# logo: assets/logo.svg # sidebar image (svg, png, webp, jpg), relative to this folder
 # icon: assets/favicon.ico # browser tab icon, shown once signed in (default: logo, then the AFE icon); only the default Graft's
 # auth: none # login mode: none | accounts | oidc | ./auth/x.ts (a plugin of this folder); AFE_AUTH in the environment must equal it or be unset (in a compose deploy, `.env` is used when AFE_AUTH is set there, and AFE then refuses to start if it differs); see AFE's docs/auth.md
 # Turn AFE's own modules on or off (users can change it in Settings › Modules):
@@ -33,3 +33,33 @@ include: []
 #     chat-data-show: render-form # shown in replies with an afe:render block
 # Installed as an add-on (not the default Graft), only `modules:` and `description:` count; the other keys are ignored with a warning.
 # npm packages for the components: add package.json and commit its bun.lock (installed with scripts off; all files must stay inside this folder).
+
+modules:
+  - id: creations
+    label: { en: Creations, fr: Créations }
+    icon: images
+    description:
+      en: See the videos, GIFs, pictures and sounds made for you, by folder and by brand, which ones are outdated, and ask the assistant to render, change or move them
+      fr: Voyez les vidéos, GIF, images et sons faits pour vous, par dossier et par marque, lesquels ne sont plus à jour, et demandez à l’assistant de les refaire, les modifier ou les déplacer
+    sidebar: creations-page
+    layout: fill # the page takes the height of the main area; its content scrolls inside
+  - id: creations-chat
+    label: { en: Creations, fr: Créations }
+    icon: images
+    description:
+      en: In a chat, its project's creations, the ones private to the chat, then your folders
+      fr: Dans une conversation, les créations de son projet, celles privées à la conversation, puis vos dossiers
+    toolbar: creations-tool
+  - id: creations-show
+    label: { en: Finished creations, fr: Créations terminées }
+    icon: images
+    description:
+      en: One or several finished creations shown in a reply, with their preview and actions
+      fr: Une ou plusieurs créations terminées montrées dans une réponse, avec leur aperçu et leurs actions
+    chat-data-show: creations-show # an afe:graft-motion-lab/creations-show block with {"paths": ["outputs/motion/outputs/intro.mp4"]}
+
+# The page and the tool read the folders that hold the user's work (read-write only to delete a file there), and the open Dev chat's project.
+files:
+  chat: read
+  ask:
+    - { label: Creations, mode: read-write }

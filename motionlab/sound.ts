@@ -3,9 +3,9 @@
  * Audio is rendered and muxed AFTER the video, so changing a sound never re-renders frames.
  */
 import { existsSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { dirname, join } from "node:path";
 import type { AudioTrack } from "./audio";
+import { importFromHome } from "./home-imports";
 
 export const TARGET_LUFS = -14; // common loudness target for social platforms
 export const TARGET_TP = -1.5;
@@ -18,9 +18,9 @@ export function findSoundFile(sceneFile: string): string | null {
   return existsSync(c) ? c : null;
 }
 
-/** Import a sounds module and build the track registered for `scene` in its TRACKS record. */
-export async function loadTrack(soundFile: string, scene: string): Promise<AudioTrack> {
-  const mod = await import(pathToFileURL(resolve(soundFile)).href);
+/** Import a sounds module (of the home, or an example of the Graft) and build the track registered for `scene` in its TRACKS record. */
+export async function loadTrack(home: string, soundFile: string, scene: string): Promise<AudioTrack> {
+  const mod = await importFromHome(home, soundFile);
   const tracks = mod.TRACKS as Record<string, () => AudioTrack> | undefined;
   if (!tracks || typeof tracks !== "object")
     throw new Error(`${soundFile} must export TRACKS: { [scene name]: () => AudioTrack }`);

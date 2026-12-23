@@ -14,7 +14,23 @@ just draft animations/hello_vibrant/scene.ts HelloVibrant vertical
 just render animations/hello_vibrant/scene.ts HelloVibrant vertical 60
 ```
 
-Outputs land in `outputs/`. With sound: `just final animations/cube_orbit/scene.ts CubeOrbit vertical 60` writes `outputs/CubeOrbit_vertical_60fps_sound.mp4`.
+These are the examples; their renders land in `outputs/` here. With sound: `just final animations/cube_orbit/scene.ts CubeOrbit vertical 60` writes `outputs/CubeOrbit_vertical_60fps_sound.mp4`.
+
+## Your work: the home
+
+Your brands, animations and renders live in a folder of yours, the **home**, never in this repository (an installed Graft is replaced on every update):
+
+```bash
+just home="$HOME/Videos/motion" new logo_pop
+just home="$HOME/Videos/motion" render animations/logo_pop/scene.ts LogoPop vertical 60
+just move "$HOME/Videos/motion" "/other/folder" acme   # one brand, or everything without the last word
+```
+
+`MOTION_HOME` and `--home <folder>` do the same. The home holds `brands/`, `animations/`, `outputs/`; scenes import `../../motionlab/...`, `pixi.js` and `three` with nothing installed there. A folder with `#` or `?` in its path cannot be rendered from.
+
+## In Agent-For-Everyone
+
+The **Creations** page and Toolbox tool show the videos, GIFs, pictures and sounds of the folders you add, of the open project and of your chats (private to the chat, deleted with it, until you move them), by brand. Every render is recorded in `outputs/**/motion-renders.json`; a render whose animation or brand changed since is marked outdated. Code, `brand.json` and svg count by content, other files (pictures, fonts, sounds) by size.
 
 ## What you get
 
@@ -28,7 +44,7 @@ Outputs land in `outputs/`. With sound: `just final animations/cube_orbit/scene.
 | Helpers | responsive layout, glow, gradient text and backgrounds (`motionlab/fx.ts`), easings (`motionlab/timing.ts`) |
 | Sound | synthesized by code in pure TypeScript (`motionlab/audio.ts`), `animations/<name>/sound.ts`, muxed with ffmpeg at -14 LUFS |
 | Agent skills | `.agents/skills` (grill-me, grilling, `app-context`, `motion-verify` + 6 `motion-*`); `just context` / `just verify` |
-| Tests | `just test` (vitest: formats, render planning, audio, skills, animation logic) |
+| Tests | `just test` (vitest: formats, render planning, audio, homes, records, moves, skills, animation logic); `just test-ui` (the Creations module, needs an AFE checkout) |
 
 `just` lists every recipe.
 

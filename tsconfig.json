@@ -3,7 +3,7 @@
     "target": "ES2022",
     "module": "ESNext",
     "moduleResolution": "bundler",
-    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
     "types": ["bun", "vite/client"],
     "strict": true,
     "noUncheckedIndexedAccess": true,
@@ -12,5 +12,6 @@
     "skipLibCheck": true,
     "isolatedModules": true
   },
-  "include": ["motionlab", "animations", "tests", "vite.config.ts"]
+  "include": ["core", "motionlab", "animations", "tests", "vite.config.ts"],
+  "exclude": ["tests/cmp"]
 }
