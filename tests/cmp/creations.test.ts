@@ -178,6 +178,18 @@ test('the tool starts on the project, then the chat, and reads again when a repl
   expect(await screen.findByText('4 files')).toBeTruthy();
 });
 
+test('opened during a reply, the list shows at once and is read again when the reply ends', async () => {
+  const project = await makeHome();
+  let reaction = { trigger: 'working', seq: 1 };
+  const fake = fakeAfe({ roots: { chat: { path: project } }, chatId: 'c1', reaction: () => reaction });
+  const { rerender } = show(CreationsTool, fake);
+  expect(await screen.findByText('3 files')).toBeTruthy();
+  await render(project, 'outputs/New_square_30fps.mp4', { scene: 'animations/plain/scene.ts' });
+  reaction = { trigger: 'done', seq: 2 };
+  await rerender({ afe: { ...fake.afe } } as never);
+  expect(await screen.findByText('4 files')).toBeTruthy();
+});
+
 test('the block shows several renders and explains a bad path without hiding the others', async () => {
   const chat = await chatHome();
   const fake = fakeAfe({ chats: { c1: chat }, chatId: 'c1' });
