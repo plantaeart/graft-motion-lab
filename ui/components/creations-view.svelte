@@ -82,8 +82,12 @@
   const reaction = $derived(afe.mascot().reaction);
   // Read when the view opens and again when a reply ends: that is when the assistant has made files.
   const turn = $derived(reaction?.trigger === 'working' ? null : (reaction?.seq ?? 0));
+  let opened = false;
   $effect(() => {
-    if (turn !== null) void refresh();
+    // The first read never waits: the view may be opened while a reply is running.
+    if (turn === null && opened) return;
+    opened = true;
+    void refresh();
   });
 
   const brands = $derived([

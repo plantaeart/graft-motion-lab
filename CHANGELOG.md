@@ -4,6 +4,12 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-25
+
+### Fixed
+
+- The Creations page and tool show your files as soon as you open them, also while a reply is running, instead of staying on "Loading"
+
 ## [0.4.0] - 2026-12-23
 
 ### Added

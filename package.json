@@ -1,6 +1,6 @@
 {
   "name": "motion-lab",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "private": true,
   "type": "module",
   "description": "Code-driven vibrant motion graphics with PixiJS (2D) and three.js (3D), exported to video with ffmpeg",
