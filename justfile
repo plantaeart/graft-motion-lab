@@ -8,6 +8,8 @@ cli := "bun run motionlab/cli.ts"
 # The user's folder of brands/, animations/ and outputs/: `just home="/path/to/folder" render ...` (or MOTION_HOME, or
 # `--home <folder>` last). Every path of a recipe may be relative to it. Without it only the tracked examples work.
 home := env("MOTION_HOME", "")
+# The skills CLI, pinned: a new release must not run here unread.
+skills := "skills@1.12.2"
 export MOTION_HOME := if home =~ '^(/|[A-Za-z]:|$)' { home } else { invocation_directory() / home }
 export MOTION_CWD := invocation_directory()
 
@@ -167,7 +169,7 @@ check: typecheck lint test
 
 # Update skills fetched from skills.sh (they were added once with `npx skills add`)
 skills-update:
-    npx -y skills update
+    npx -y {{skills}} update
 
 # Remove the renders of the examples and the caches of this folder
 clean:

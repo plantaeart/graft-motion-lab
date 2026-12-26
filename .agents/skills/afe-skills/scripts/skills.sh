@@ -3,6 +3,9 @@
 set -eu
 cd "$(dirname "$0")/../../../.."
 
+# The skills CLI, pinned: a new release must not run here unread.
+skills=skills@1.12.2
+
 # update and install only touch .agents/skills: copy the skills in skills-lock.json to .claude/skills (Claude Code reads only that).
 mirror() {
 	[ -f skills-lock.json ] || return 0
@@ -28,11 +31,11 @@ add)
 		shift
 		n=$((n - 1))
 	done
-	exec npx --yes skills add "$source" "$@" -a universal -a claude-code -y --copy
+	exec npx --yes "$skills" add "$source" "$@" -a universal -a claude-code -y --copy
 	;;
-update) npx --yes skills update -p -y && mirror ;;
-install) npx --yes skills experimental_install && mirror ;;
-list) exec npx --yes skills list ;;
+update) npx --yes "$skills" update -p -y && mirror ;;
+install) npx --yes "$skills" experimental_install && mirror ;;
+list) exec npx --yes "$skills" list ;;
 *)
 	echo "usage: skills.sh add <source> <skill>... | update | install | list" >&2
 	exit 2

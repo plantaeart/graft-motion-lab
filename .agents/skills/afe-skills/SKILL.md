@@ -5,7 +5,7 @@ description: Use when adding, updating, restoring or listing third-party agent s
 
 # Third-party skills (skills.sh)
 
-Skills from [skills.sh](https://skills.sh) are installed with its `skills` CLI (`npx`, needs network and Node 22.20+) as copies in `.agents/skills/` (omp, opencode) and `.claude/skills/` (Claude Code). `skills-lock.json` records what is installed; commit it. The CLI always fetches the latest version.
+Skills from [skills.sh](https://skills.sh) are installed with its `skills` CLI (`npx`, needs network and Node 22.20+) as copies in `.agents/skills/` (omp, opencode) and `.claude/skills/` (Claude Code). `skills-lock.json` records what is installed; commit it. The CLI version is pinned in `scripts/skills.sh` and the `justfile`.
 
 ```bash
 just skills-add <source> <skill>...   # e.g. just skills-add mattpocock/skills grill-me grilling

@@ -4,6 +4,13 @@ All notable changes to this Graft. Versions are git tags (`v1.2.3`), newest sect
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-26
+
+### Security
+
+- Adding, updating, restoring and listing third-party skills runs one fixed version of the `skills` CLI instead of the newest one
+- New `afe-graft-security` agent skill: how to keep this Graft passing AFE's safety check
+
 ## [0.4.1] - 2026-12-25
 
 ### Fixed
